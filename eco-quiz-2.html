@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ECO Club — Sustainability Quiz 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--gd:#0d3320;--gm:#1a5c3a;--gb:#2eb870;--gl:#a8e6c1;--am:#e8a020;--rd:#d63c3c;--wh:#f9faf5;--mu:#4a6655;--ra:14px;--rl:22px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--gd);color:var(--wh);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(circle at 15% 20%,rgba(46,184,112,.12) 0%,transparent 50%),radial-gradient(circle at 85% 75%,rgba(26,92,58,.25) 0%,transparent 50%);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 Q45 20 30 35 Q15 20 30 5Z' fill='none' stroke='rgba(46,184,112,0.06)' stroke-width='1'/%3E%3C/svg%3E");pointer-events:none;z-index:0;}
+#app{position:relative;z-index:1;max-width:700px;margin:0 auto;padding:2rem 1.25rem 4rem;min-height:100vh;}
+.site-header{display:flex;align-items:center;gap:12px;padding:1.5rem 0 2.5rem;}
+.logo-badge{width:44px;height:44px;background:var(--gb);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.logo-text{font-family:'Syne',sans-serif;}
+.logo-text .club{font-size:11px;letter-spacing:.12em;color:var(--gl);text-transform:uppercase;}
+.logo-text .name{font-size:16px;font-weight:700;color:var(--wh);line-height:1;}
+.screen{display:none;animation:fadeUp .4s ease both;}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(46,184,112,.15);border:.5px solid rgba(46,184,112,.35);border-radius:50px;padding:5px 14px;font-size:12px;font-weight:500;color:var(--gl);letter-spacing:.05em;text-transform:uppercase;margin-bottom:1.5rem;}
+.dot-pulse{width:6px;height:6px;border-radius:50%;background:var(--gb);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.7);}}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(2.2rem,6vw,3.4rem);font-weight:800;line-height:1.08;letter-spacing:-.02em;margin-bottom:1rem;}
+.hero-title span{color:var(--gb);}
+.hero-desc{font-size:15px;color:rgba(249,250,245,.65);line-height:1.7;max-width:520px;margin-bottom:2rem;}
+.info-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:2.5rem;}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);border:.5px solid rgba(255,255,255,.1);border-radius:50px;padding:6px 14px;font-size:13px;color:rgba(249,250,245,.8);}
+.card{background:rgba(255,255,255,.04);border:.5px solid rgba(46,184,112,.2);border-radius:var(--rl);padding:2rem;}
+.card-title{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:700;margin-bottom:1.5rem;color:var(--wh);}
+.form-row{margin-bottom:1.1rem;}
+label{display:block;font-size:12px;font-weight:500;color:var(--gl);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+input,select{width:100%;padding:11px 14px;background:rgba(255,255,255,.06);border:.5px solid rgba(46,184,112,.25);border-radius:var(--ra);color:var(--wh);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;appearance:none;}
+input::placeholder{color:rgba(249,250,245,.3);}
+input:focus,select:focus{border-color:var(--gb);}
+select option{background:#1a3d28;color:var(--wh);}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.btn-primary{width:100%;padding:14px;background:var(--gb);border:none;border-radius:var(--ra);color:var(--gd);font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.01em;transition:background .2s,transform .1s;margin-top:.5rem;}
+.btn-primary:hover{background:#38d480;}
+.btn-primary:active{transform:scale(.98);}
+.btn-secondary{padding:10px 20px;background:rgba(255,255,255,.06);border:.5px solid rgba(255,255,255,.15);border-radius:var(--ra);color:var(--wh);font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background .2s;}
+.btn-secondary:hover{background:rgba(255,255,255,.1);}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.q-counter{font-size:13px;color:var(--gl);font-weight:500;}
+.score-badge{display:flex;align-items:center;gap:5px;background:rgba(46,184,112,.15);border:.5px solid rgba(46,184,112,.3);border-radius:50px;padding:4px 12px;font-size:13px;font-weight:500;color:var(--gl);}
+.elapsed-badge{display:flex;align-items:center;gap:5px;background:rgba(232,160,32,.12);border:.5px solid rgba(232,160,32,.3);border-radius:50px;padding:4px 12px;font-size:13px;font-weight:500;color:#f0c060;}
+.progress-wrap{margin-bottom:1.5rem;}
+.progress-bg{height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--gb);border-radius:4px;transition:width .4s ease;}
+.progress-dots{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap;}
+.p-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.1);transition:background .3s;}
+.p-dot.done-right{background:var(--gb);}
+.p-dot.done-wrong{background:var(--rd);}
+.p-dot.current{background:var(--am);}
+.question-card{background:rgba(255,255,255,.04);border:.5px solid rgba(46,184,112,.2);border-radius:var(--rl);padding:1.75rem;margin-bottom:1rem;}
+.q-category{font-size:11px;font-weight:500;color:var(--gl);letter-spacing:.1em;text-transform:uppercase;margin-bottom:10px;}
+.q-text{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:600;line-height:1.5;color:var(--wh);margin-bottom:1.25rem;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.opt{padding:12px 16px;background:rgba(255,255,255,.04);border:.5px solid rgba(255,255,255,.1);border-radius:var(--ra);color:rgba(249,250,245,.85);font-size:14px;font-family:'DM Sans',sans-serif;cursor:pointer;text-align:left;width:100%;transition:background .15s,border-color .15s,transform .1s;display:flex;align-items:center;gap:10px;}
+.opt:hover:not(:disabled){background:rgba(46,184,112,.1);border-color:rgba(46,184,112,.35);transform:translateX(3px);}
+.opt:disabled{cursor:default;}
+.opt.correct{background:rgba(46,184,112,.15);border-color:var(--gb);color:var(--gl);}
+.opt.wrong{background:rgba(214,60,60,.12);border-color:var(--rd);color:#f4a0a0;}
+.opt.reveal{background:rgba(46,184,112,.1);border-color:rgba(46,184,112,.4);color:var(--gl);}
+.opt-letter{width:24px;height:24px;border-radius:6px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;font-family:'Syne',sans-serif;}
+.opt.correct .opt-letter{background:var(--gb);color:var(--gd);}
+.opt.wrong .opt-letter{background:var(--rd);color:#fff;}
+.opt.reveal .opt-letter{background:var(--gb);color:var(--gd);}
+.fact-box{background:rgba(46,184,112,.08);border-left:3px solid var(--gb);border-radius:0 var(--ra) var(--ra) 0;padding:12px 14px;font-size:13px;color:rgba(249,250,245,.75);line-height:1.6;margin-top:14px;}
+.fact-box strong{color:var(--gl);}
+.quiz-nav{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;gap:10px;}
+.timer-outer{position:relative;display:flex;align-items:center;justify-content:center;}
+.timer-circle{width:34px;height:34px;}
+.timer-num{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--wh);position:absolute;}
+.result-header{text-align:center;padding:1.5rem 0 1rem;}
+.result-ring{width:130px;height:130px;margin:0 auto 1rem;position:relative;}
+.result-ring svg{transform:rotate(-90deg);}
+.result-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.result-score{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:var(--wh);line-height:1;}
+.result-total{font-size:12px;color:var(--mu);margin-top:2px;}
+.result-label{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;color:var(--wh);margin-bottom:4px;}
+.result-pct{font-size:14px;color:var(--gl);margin-bottom:1.5rem;}
+.result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem;}
+.stat-card{background:rgba(255,255,255,.04);border:.5px solid rgba(46,184,112,.15);border-radius:var(--ra);padding:14px 10px;text-align:center;}
+.stat-card .num{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;}
+.stat-card .lbl{font-size:10px;color:var(--mu);margin-top:2px;text-transform:uppercase;letter-spacing:.06em;}
+.result-user-card{background:rgba(46,184,112,.08);border:.5px solid rgba(46,184,112,.2);border-radius:var(--ra);padding:14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:1.5rem;}
+.avatar{width:48px;height:48px;border-radius:12px;background:var(--gb);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:var(--gd);flex-shrink:0;}
+.user-info .uname{font-weight:500;font-size:15px;}
+.user-info .uinst{font-size:13px;color:var(--mu);margin-top:2px;}
+.time-taken-box{background:rgba(232,160,32,.08);border:.5px solid rgba(232,160,32,.25);border-radius:var(--ra);padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;}
+.time-icon{font-size:28px;}
+.time-label{font-size:12px;color:rgba(249,250,245,.5);text-transform:uppercase;letter-spacing:.08em;}
+.time-value{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;color:#f0c060;}
+.review-section{margin-bottom:1.5rem;}
+.review-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--gl);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px;}
+.review-item{background:rgba(214,60,60,.06);border:.5px solid rgba(214,60,60,.2);border-radius:var(--ra);padding:12px 14px;margin-bottom:6px;font-size:13px;color:rgba(249,250,245,.7);line-height:1.5;}
+.review-item .correct-ans{color:var(--gl);font-weight:500;margin-top:4px;display:block;}
+.result-btns{display:flex;gap:10px;flex-wrap:wrap;}
+.result-btns .btn-primary{flex:1;}
+@media(max-width:520px){.form-row-2{grid-template-columns:1fr;}.result-stats{grid-template-columns:repeat(2,1fr);}.hero-title{font-size:2rem;}}
+@media print{body{background:#fff!important;color:#000!important;}body::before,body::after{display:none;}.result-btns,.site-header{display:none;}.screen{display:block!important;}#screen-land,#screen-register,#screen-quiz{display:none!important;}}
+</style>
+</head>
+<body>
+<div id="app">
+<header class="site-header">
+  <div class="logo-badge">&#127807;</div>
+  <div class="logo-text">
+    <div class="club">ECO Club</div>
+    <div class="name">Graphic Era Hill University</div>
+  </div>
+</header>
+
+<!-- LANDING -->
+<div id="screen-land" class="screen active">
+  <div class="hero-tag"><div class="dot-pulse"></div>Sustainability Quiz 2025</div>
+  <h1 class="hero-title">How well do you know<br><span>Planet Earth?</span></h1>
+  <p class="hero-desc">Test your knowledge on waste management, circular economy, climate action, plastic pollution, and more — across 50 questions.</p>
+  <div class="info-pills">
+    <div class="pill">&#128203; 50 Questions</div>
+    <div class="pill">&#9201; 20 sec per question</div>
+    <div class="pill">&#127942; Top 5 shortlisted</div>
+    <div class="pill">&#127891; Schools &amp; Universities</div>
+  </div>
+  <button class="btn-primary" style="max-width:280px;" onclick="showScreen('screen-register')">Register &amp; Start Quiz &#8594;</button>
+</div>
+
+<!-- REGISTER -->
+<div id="screen-register" class="screen">
+  <div style="margin-bottom:1.5rem;">
+    <h2 style="font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:6px;">Your details</h2>
+    <p style="font-size:13px;color:rgba(249,250,245,.5);">Fill in your info before the quiz begins</p>
+  </div>
+  <div class="card">
+    <div class="card-title">Participant information</div>
+    <div class="form-row">
+      <label>Full name *</label>
+      <input type="text" id="f-name" placeholder="e.g. Priya Sharma" autocomplete="name">
+    </div>
+    <div class="form-row-2">
+      <div class="form-row" style="margin-bottom:0">
+        <label>Class / Year *</label>
+        <input type="text" id="f-class" placeholder="e.g. Class 11 / 2nd Year">
+      </div>
+      <div class="form-row" style="margin-bottom:0">
+        <label>Age</label>
+        <input type="number" id="f-age" placeholder="e.g. 17" min="8" max="40">
+      </div>
+    </div>
+    <div class="form-row" style="margin-top:1.1rem;">
+      <label>Institution type *</label>
+      <select id="f-type" onchange="updateInstOptions()">
+        <option value="">Select type</option>
+        <option value="School">School</option>
+        <option value="University / College">University / College</option>
+        <option value="NGO / Community">NGO / Community</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>Institution name *</label>
+      <select id="f-inst">
+        <option value="">Select institution type first</option>
+      </select>
+    </div>
+    <div class="form-row" id="f-inst-other-wrap" style="display:none;">
+      <label>Specify institution</label>
+      <input type="text" id="f-inst-other" placeholder="Enter your institution name">
+    </div>
+    <div class="form-row">
+      <label>Email address</label>
+      <input type="email" id="f-email" placeholder="your@email.com">
+    </div>
+    <div id="form-error" style="color:#f4a0a0;font-size:13px;margin-bottom:10px;display:none;"></div>
+    <button class="btn-primary" onclick="startQuiz()">Begin Quiz &#8594;</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-meta">
+    <div class="q-counter">Q <span id="q-num">1</span> / 50</div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div class="elapsed-badge">&#9201; <span id="elapsed-display">00:00</span></div>
+      <div class="score-badge">&#127807; <span id="live-score">0</span> pts</div>
+      <div class="timer-outer">
+        <svg class="timer-circle" viewBox="0 0 34 34">
+          <circle cx="17" cy="17" r="13" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="3"/>
+          <circle id="timer-arc" cx="17" cy="17" r="13" fill="none" stroke="#2eb870" stroke-width="3"
+            stroke-dasharray="81.68" stroke-dashoffset="0" stroke-linecap="round"/>
+        </svg>
+        <span class="timer-num" id="timer-num">20</span>
+      </div>
+    </div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bg"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    <div class="progress-dots" id="prog-dots"></div>
+  </div>
+  <div class="question-card">
+    <div class="q-category" id="q-cat">Category</div>
+    <div class="q-text" id="q-text">Loading...</div>
+    <div class="options" id="q-options"></div>
+    <div id="q-fact" style="display:none;" class="fact-box"></div>
+  </div>
+  <div class="quiz-nav">
+    <button class="btn-secondary" id="btn-prev" onclick="prevQ()">&#8592; Back</button>
+    <button class="btn-secondary" id="btn-next" onclick="nextQ()" style="display:none;">Next &#8594;</button>
+    <button class="btn-primary" id="btn-finish" onclick="finishQuiz()" style="display:none;max-width:180px;">Finish Quiz</button>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="screen-result" class="screen">
+  <div class="result-header">
+    <div class="result-ring">
+      <svg width="130" height="130" viewBox="0 0 130 130">
+        <circle cx="65" cy="65" r="54" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="10"/>
+        <circle id="res-arc" cx="65" cy="65" r="54" fill="none" stroke="#2eb870" stroke-width="10"
+          stroke-dasharray="339.3" stroke-dashoffset="339.3" stroke-linecap="round"/>
+      </svg>
+      <div class="result-center">
+        <div class="result-score" id="res-score">0</div>
+        <div class="result-total">out of 50</div>
+      </div>
+    </div>
+    <div class="result-label" id="res-label">Well done!</div>
+    <div class="result-pct" id="res-pct">0% correct</div>
+  </div>
+  <div class="result-user-card">
+    <div class="avatar" id="res-avatar">?</div>
+    <div class="user-info">
+      <div class="uname" id="res-name">-</div>
+      <div class="uinst" id="res-inst">-</div>
+    </div>
+  </div>
+  <div class="time-taken-box">
+    <div class="time-icon">&#9203;</div>
+    <div>
+      <div class="time-label">Time taken to complete quiz</div>
+      <div class="time-value" id="res-time">-</div>
+    </div>
+  </div>
+  <div class="result-stats">
+    <div class="stat-card"><div class="num" id="rs-correct" style="color:#2eb870">0</div><div class="lbl">Correct</div></div>
+    <div class="stat-card"><div class="num" id="rs-wrong" style="color:#d63c3c">0</div><div class="lbl">Wrong</div></div>
+    <div class="stat-card"><div class="num" id="rs-skipped" style="color:#e8a020">0</div><div class="lbl">Skipped</div></div>
+    <div class="stat-card"><div class="num" id="rs-pct">0%</div><div class="lbl">Score</div></div>
+  </div>
+  <div id="review-section" class="review-section" style="display:none;">
+    <div class="review-title">Review incorrect answers</div>
+    <div id="review-list"></div>
+  </div>
+  <div class="result-btns">
+    <button class="btn-secondary" onclick="retakeQuiz()">Try again</button>
+    <button class="btn-primary" onclick="window.print()">&#128424; Save / Print result</button>
+  </div>
+</div>
+</div>
+
+<script>
+const INST_OPTIONS = {
+  "School": [
+    "DPS Haldwani (Delhi Public School)",
+    "Inspiration School, Haldwani",
+    "St. Joseph's School, Haldwani",
+    "Army Public School, Haldwani",
+    "Kendriya Vidyalaya, Haldwani",
+    "Jawahar Navodaya Vidyalaya",
+    "Birla Vidya Mandir, Nainital",
+    "Sherwood College, Nainital",
+    "St. Mary's School, Nainital",
+    "Guru Nanak Academy, Haldwani",
+    "Saraswati Shishu Mandir",
+    "Cambridge International School",
+    "Ryan International School",
+    "Modern School, Haldwani",
+    "Holy Cross School, Haldwani",
+    "Spring Dale School",
+    "Other School"
+  ],
+  "University / College": [
+    "Graphic Era Hill University, Haldwani",
+    "Kumaun University, Nainital",
+    "GB Pant University of Agriculture & Technology",
+    "Uttarakhand Technical University",
+    "HNB Garhwal University",
+    "Soban Singh Jeena University",
+    "MBPG College, Haldwani",
+    "Government PG College, Nainital",
+    "Shri Dev Suman Uttarakhand University",
+    "DIT University, Dehradun",
+    "Uttaranchal University, Dehradun",
+    "Other College / University"
+  ],
+  "NGO / Community": [
+    "Haldwani Eco Foundation",
+    "Green Uttarakhand Initiative",
+    "Himalayan Nature Foundation",
+    "WWF India - Uttarakhand",
+    "Navdanya (Dehradun)",
+    "Other NGO / Community Group"
+  ],
+  "Other": ["Other (please specify below)"]
+};
+
+function updateInstOptions() {
+  const type = document.getElementById('f-type').value;
+  const sel = document.getElementById('f-inst');
+  const otherWrap = document.getElementById('f-inst-other-wrap');
+  sel.innerHTML = '';
+  if (!type || !INST_OPTIONS[type]) {
+    sel.innerHTML = '<option value="">Select institution type first</option>';
+    otherWrap.style.display = 'none';
+    return;
+  }
+  sel.innerHTML = '<option value="">Select your institution</option>';
+  INST_OPTIONS[type].forEach(function(name) {
+    var o = document.createElement('option');
+    o.value = name; o.textContent = name;
+    sel.appendChild(o);
+  });
+  otherWrap.style.display = 'none';
+  sel.onchange = function() {
+    var v = sel.value;
+    otherWrap.style.display = (v.startsWith('Other') || v === '') ? 'block' : 'none';
+  };
+}
+
+var questions = [
+  {cat:"Climate Science",q:"Which gas is the primary contributor to the greenhouse effect caused by human activity?",opts:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],ans:1,fact:"CO2 from burning fossil fuels is the leading human-caused greenhouse gas, trapping heat in the atmosphere."},
+  {cat:"Climate Science",q:"The Paris Agreement aims to limit global temperature rise to no more than:",opts:["1 degree C above pre-industrial levels","1.5-2 degrees C above pre-industrial levels","3 degrees C above pre-industrial levels","4 degrees C above pre-industrial levels"],ans:1,fact:"The Paris Agreement (2015) calls for keeping warming well below 2 degrees C, aiming for 1.5 degrees C."},
+  {cat:"Climate Science",q:"What percentage of Earth's surface is covered by oceans?",opts:["51%","61%","71%","81%"],ans:2,fact:"Oceans cover about 71% of Earth's surface and absorb around 30% of CO2 produced by humans."},
+  {cat:"Climate Science",q:"Which layer of the atmosphere contains the ozone layer?",opts:["Troposphere","Stratosphere","Mesosphere","Thermosphere"],ans:1,fact:"The ozone layer in the stratosphere absorbs most of the Sun's harmful ultraviolet radiation."},
+  {cat:"Climate Science",q:"What is 'albedo' in climate science?",opts:["Heat stored in the ocean","Reflectivity of a surface to solar radiation","Amount of CO2 in the air","Speed of wind currents"],ans:1,fact:"High-albedo surfaces like snow and ice reflect sunlight, cooling the planet. Melting ice lowers albedo, accelerating warming."},
+  {cat:"Climate Science",q:"Which human activity releases the most greenhouse gases globally?",opts:["Deforestation","Industrial manufacturing","Energy production from fossil fuels","Agriculture"],ans:2,fact:"Burning fossil fuels for energy accounts for around 73% of global greenhouse gas emissions."},
+  {cat:"Climate Science",q:"'El Nino' refers to:",opts:["A cold ocean current in the Pacific","A warm ocean current that affects global weather patterns","A type of hurricane","A volcanic phenomenon"],ans:1,fact:"El Nino is a warming of surface waters in the central and eastern Pacific that disrupts weather patterns worldwide."},
+  {cat:"Climate Science",q:"Which year (as of 2024) was confirmed as the hottest year globally on record?",opts:["2016","2020","2023","2019"],ans:2,fact:"2023 was confirmed as the hottest year on record, with global temperatures approximately 1.45 degrees C above pre-industrial levels."},
+  {cat:"Circular Economy",q:"What does the term 'circular economy' mean?",opts:["An economy shaped like a circle","A system where resources are reused, repaired and recycled with minimal waste","Trading goods in circular routes","Using only round-shaped products"],ans:1,fact:"A circular economy keeps materials in use as long as possible, eliminating waste and pollution by design."},
+  {cat:"Circular Economy",q:"'Cradle to cradle' design means:",opts:["Products are made to last from birth to death","Products are designed so all materials can be safely reused or composted","Recycling is done at end of product life","Using bio-based materials only"],ans:1,fact:"Cradle-to-cradle design ensures every material can return to either a biological or technical cycle safely."},
+  {cat:"Circular Economy",q:"In a circular economy, what does 'regenerative' mean?",opts:["Producing more than consumed","Restoring natural systems while meeting human needs","Recycling all plastic","Generating clean energy"],ans:1,fact:"Regenerative systems actively restore and replenish natural resources rather than just reducing harm."},
+  {cat:"Circular Economy",q:"Which of the following is NOT a principle of the circular economy?",opts:["Design out waste","Keep products and materials in use","Maximize resource extraction","Regenerate natural systems"],ans:2,fact:"The three core principles are: design out waste, keep products in use, and regenerate natural systems."},
+  {cat:"Circular Economy",q:"Product-as-a-service (PaaS) is a circular economy model where:",opts:["Products are sold at a discount","Manufacturers retain ownership and customers pay for use","Products are made from recycled parts","Services are exchanged for products"],ans:1,fact:"PaaS keeps products with manufacturers who have an incentive to design them for longevity and easy repair."},
+  {cat:"Circular Economy",q:"Which industry is considered the most wasteful globally in terms of raw material use?",opts:["Technology","Fashion / Textiles","Construction","Food"],ans:2,fact:"The construction industry uses around 50% of all raw materials extracted globally and generates a third of all waste."},
+  {cat:"Plastic Pollution",q:"How long does a typical plastic bag take to decompose in a landfill?",opts:["1-5 years","10-20 years","500-1000 years","50 years"],ans:2,fact:"Most plastic bags take 500-1000 years to decompose, releasing microplastics throughout the process."},
+  {cat:"Plastic Pollution",q:"What percentage of plastic produced globally has ever been recycled?",opts:["About 50%","About 9%","About 30%","About 75%"],ans:1,fact:"Only around 9% of all plastic ever produced has been recycled. The rest ends up in landfills or the environment."},
+  {cat:"Plastic Pollution",q:"Single-use plastics include all of the following EXCEPT:",opts:["Plastic straws","Disposable cutlery","PET water bottles","Reusable shopping bags"],ans:3,fact:"Reusable shopping bags are designed for multiple uses and are an alternative to single-use plastic bags."},
+  {cat:"Plastic Pollution",q:"The Great Pacific Garbage Patch is concentrated by which ocean current?",opts:["Atlantic Gyre","Indian Ocean Gyre","North Pacific Gyre","Arctic Current"],ans:2,fact:"The Great Pacific Garbage Patch is concentrated by the North Pacific Gyre - estimated at 1.6 million square km."},
+  {cat:"Plastic Pollution",q:"What is a 'microplastic'?",opts:["A recyclable plastic type","Plastic particles smaller than 5mm found in the environment","A brand of eco-friendly plastic","Plastic used in electronics"],ans:1,fact:"Microplastics enter food chains, drinking water, and even human bloodstreams, making them a critical health concern."},
+  {cat:"Plastic Pollution",q:"India banned which items under the single-use plastic ban (2022)?",opts:["All plastic bags","Plastic straws, cutlery, plates, and certain bags","PET bottles only","Plastic packaging for food"],ans:1,fact:"India's 2022 single-use plastic ban targets 19 identified items including straws, cutlery, plates, and certain carry bags."},
+  {cat:"Waste Management",q:"What is 'waste segregation at source'?",opts:["Burning waste at its origin","Separating waste into categories before disposal","Collecting waste from rivers","Exporting waste to other countries"],ans:1,fact:"Segregating waste at source makes recycling and composting far more effective and reduces landfill burden."},
+  {cat:"Waste Management",q:"What is the correct order of the waste management hierarchy (best to least preferred)?",opts:["Recycle, Reduce, Reuse, Dispose","Reduce, Reuse, Recycle, Dispose","Dispose, Recycle, Reduce, Reuse","Reuse, Reduce, Recycle, Dispose"],ans:1,fact:"Reducing consumption is always the first priority - it prevents waste from being created at all."},
+  {cat:"Waste Management",q:"Which city is globally known for sorting waste into 45 categories, targeting zero waste?",opts:["New York","Mumbai","Kamikatsu, Japan","Paris"],ans:2,fact:"Kamikatsu, Japan recycles or composts nearly 80% of its waste and is a global zero-waste model."},
+  {cat:"Waste Management",q:"Composting converts organic waste into:",opts:["Biogas only","Nutrient-rich soil amendment","Plastic pellets","Clean water"],ans:1,fact:"Composting recycles organic matter into humus that enriches soil and reduces the need for chemical fertilisers."},
+  {cat:"Waste Management",q:"What does EPR stand for in waste management policy?",opts:["Extended Producer Responsibility","Environmental Protection Regulation","Energy and Pollution Reduction","Eco Product Rating"],ans:0,fact:"EPR makes manufacturers responsible for end-of-life management of their products, incentivising sustainable design."},
+  {cat:"Waste Management",q:"Which type of waste requires the most specialised disposal methods due to toxicity?",opts:["Food waste","E-waste (electronic waste)","Paper waste","Glass waste"],ans:1,fact:"E-waste contains heavy metals like lead, mercury, and cadmium that require careful handling to prevent contamination."},
+  {cat:"Waste Management",q:"'Landfill mining' means:",opts:["Extracting minerals from mountains","Recovering materials and energy from existing landfill sites","Digging new landfill pits","Mining coal near landfills"],ans:1,fact:"Landfill mining recovers metals, plastics, and other materials from old dumps, reducing land use and extracting value."},
+  {cat:"Waste Management",q:"What percentage of Indian municipal solid waste is currently recycled or composted?",opts:["Less than 20%","About 50%","About 70%","More than 80%"],ans:0,fact:"India recycles or composts less than 20% of its municipal solid waste, with most going to landfills or openly dumped."},
+  {cat:"Upcycling & Recycling",q:"Which of these is an example of upcycling?",opts:["Melting glass into sand","Turning old tyres into garden furniture","Burning plastic for energy","Burying biodegradable waste"],ans:1,fact:"Upcycling converts waste into something of higher quality or value - like turning tyres into durable furniture."},
+  {cat:"Upcycling & Recycling",q:"Which material takes the longest to decompose in a landfill?",opts:["Paper","Cotton cloth","Glass","Banana peel"],ans:2,fact:"Glass can take over one million years to decompose naturally, making reuse and recycling especially important."},
+  {cat:"Upcycling & Recycling",q:"Aluminium recycling saves approximately what percentage of energy vs producing new aluminium?",opts:["20%","50%","75%","95%"],ans:3,fact:"Recycling aluminium saves about 95% of the energy needed to produce it from raw bauxite ore."},
+  {cat:"Upcycling & Recycling",q:"What is 'downcycling'?",opts:["Recycling into a lower-quality material","Cycling downhill using renewable energy","Disposing of waste underground","Converting waste to biogas"],ans:0,fact:"Downcycling produces a material of lower quality than the original - e.g., mixed plastic waste becomes park benches, not new bottles."},
+  {cat:"Upcycling & Recycling",q:"Paper can typically be recycled how many times before fibres become too short?",opts:["1-2 times","5-7 times","20 times","Unlimited"],ans:1,fact:"Paper fibres shorten with each recycling cycle and can typically be recycled 5-7 times."},
+  {cat:"Upcycling & Recycling",q:"Which plastic resin code is most widely accepted by recycling programmes?",opts:["3 (PVC)","4 (LDPE)","1 (PET)","7 (Other)"],ans:2,fact:"PET (code 1) - used in water bottles - is the most widely recycled plastic globally."},
+  {cat:"Sustainable Living",q:"The term 'carbon footprint' refers to:",opts:["The size of a country's land area","Footprints left on beaches","The total greenhouse gas emissions caused by an individual or activity","The weight of carbon in coal"],ans:2,fact:"Reducing your carbon footprint through diet, transport, and energy choices is one of the most impactful climate actions."},
+  {cat:"Sustainable Living",q:"Which food choice has the lowest carbon footprint per kilogram of protein?",opts:["Beef","Chicken","Lentils","Pork"],ans:2,fact:"Lentils and legumes produce far fewer emissions than any animal protein, and require less land and water too."},
+  {cat:"Sustainable Living",q:"What is a 'zero-waste lifestyle'?",opts:["Producing absolutely no physical waste","Minimising waste sent to landfill through refusing, reducing, reusing, and recycling","Only composting organic waste","Using electric vehicles"],ans:1,fact:"Zero-waste living focuses on reducing landfill waste through the 5Rs: Refuse, Reduce, Reuse, Recycle, Rot."},
+  {cat:"Sustainable Living",q:"Which form of transport has the lowest carbon footprint per passenger-kilometre?",opts:["Car (solo)","Short-haul flight","Electric train","Cruise ship"],ans:2,fact:"Electric trains, especially powered by renewable energy, have the lowest carbon emissions per passenger-kilometre."},
+  {cat:"Sustainable Living",q:"'Fast fashion' contributes to environmental problems because:",opts:["Clothes are too colourful","It produces large volumes of cheap clothing that end up in landfills quickly","Models travel too much","It uses too much gold thread"],ans:1,fact:"The fashion industry generates 10% of global carbon emissions and is the second-largest consumer of water worldwide."},
+  {cat:"Sustainable Living",q:"What is the 5R principle in zero-waste living?",opts:["Refuse, Reduce, Reuse, Recycle, Rot","Recover, Restore, Renew, Reuse, Recycle","Remove, Replace, Refit, Reclaim, Renew","Refuse, Remake, Restore, Recycle, Reward"],ans:0,fact:"The 5Rs - Refuse, Reduce, Reuse, Recycle, Rot - provide a hierarchy for minimising waste generation."},
+  {cat:"Biodiversity & Nature",q:"What is 'biodiversity'?",opts:["Variety of life forms on Earth","Study of birds only","Types of soil","Water conservation methods"],ans:0,fact:"Biodiversity encompasses all forms of life - genes, species, and ecosystems - and underpins all ecosystem services humans depend on."},
+  {cat:"Biodiversity & Nature",q:"Deforestation is a major concern because forests:",opts:["Produce methane","Absorb CO2, regulate rainfall, and support biodiversity","Increase soil erosion in all cases","Are needed only for timber"],ans:1,fact:"Forests cover 31% of Earth's land and absorb around 2.6 billion tonnes of CO2 per year, playing a critical climate role."},
+  {cat:"Biodiversity & Nature",q:"A 'keystone species' is one that:",opts:["Is the most numerous in an ecosystem","Has a disproportionately large effect on its ecosystem relative to its abundance","Is the largest animal in a habitat","Is found only in one country"],ans:1,fact:"Remove a keystone species like wolves or sea otters and the entire ecosystem can collapse."},
+  {cat:"Biodiversity & Nature",q:"Which Indian national park was first included under Project Tiger in 1973?",opts:["Kanha National Park","Kaziranga National Park","Jim Corbett National Park","Bandipur National Park"],ans:2,fact:"Jim Corbett National Park in Uttarakhand was the first to be included under Project Tiger in 1973."},
+  {cat:"Biodiversity & Nature",q:"Wetlands are important because they:",opts:["Are easy to build on","Purify water, support biodiversity, and reduce flood risk","Are sources of fossil fuels","Increase global temperatures"],ans:1,fact:"Wetlands filter pollutants, store carbon, buffer floods, and host over 40% of the world species, despite covering just 6% of land."},
+  {cat:"Biodiversity & Nature",q:"Which gas do plants absorb during photosynthesis that helps reduce global warming?",opts:["Oxygen","Nitrogen","Carbon dioxide","Methane"],ans:2,fact:"Plants absorb CO2 during photosynthesis, converting it into glucose and oxygen, making vegetation a critical carbon sink."},
+  {cat:"Youth & Climate Action",q:"Youth-led climate movements matter most because:",opts:["Young people have more free time","They bring urgency, innovation and intergenerational pressure to climate policy","They raise money for governments","They replace adult scientists"],ans:1,fact:"Movements like Fridays for Future show that sustained youth action can shift national and global climate policy."},
+  {cat:"Youth & Climate Action",q:"Greta Thunberg's school strike for climate began in which year?",opts:["2015","2016","2018","2020"],ans:2,fact:"Greta Thunberg began striking outside the Swedish parliament in August 2018, sparking the global Fridays for Future movement."},
+  {cat:"Youth & Climate Action",q:"The UN Sustainable Development Goal most directly related to sustainability education is:",opts:["SDG 3 Good Health","SDG 4 Quality Education","SDG 9 Industry and Innovation","SDG 16 Peace and Justice"],ans:1,fact:"SDG 4 includes a target on education for sustainable development and global citizenship."},
+  {cat:"Youth & Climate Action",q:"India's National Action Plan on Climate Change (NAPCC) was launched in which year?",opts:["2000","2004","2008","2012"],ans:2,fact:"India's NAPCC was launched in 2008, covering 8 national missions including solar energy, water, and energy efficiency."},
+  {cat:"Youth & Climate Action",q:"The term 'environmental justice' means:",opts:["Punishing companies that pollute","Equal access to a clean environment and equal protection from environmental harm for all people","Protecting only endangered animals","Building more courts for eco-crimes"],ans:1,fact:"Environmental justice ensures marginalised communities, who often bear the heaviest pollution burden, have equal protection and voice."}
+];
+
+var user={}, current=0, score=0, answers=[];
+var questionTimer=null, timeLeft=20;
+var quizStartTime=null, quizEndTime=null, elapsedInterval=null;
+var CIRC_SMALL=2*Math.PI*13, CIRC_LARGE=2*Math.PI*54;
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  var el=document.getElementById(id);
+  el.classList.add('active');
+  el.style.animation='none'; el.offsetHeight; el.style.animation='';
+}
+
+function startQuiz(){
+  var name=document.getElementById('f-name').value.trim();
+  var type=document.getElementById('f-type').value;
+  var inst=document.getElementById('f-inst').value;
+  if(inst && inst.startsWith('Other')){
+    var oth=document.getElementById('f-inst-other').value.trim();
+    if(oth) inst=oth;
+  }
+  var err=document.getElementById('form-error');
+  if(!name||!type||!inst||inst==='Select your institution'){
+    err.style.display='block';
+    err.textContent='Please fill in your name, institution type, and institution name.';
+    return;
+  }
+  err.style.display='none';
+  user={name:name,inst:inst,type:type,cls:document.getElementById('f-class').value.trim(),age:document.getElementById('f-age').value,email:document.getElementById('f-email').value.trim()};
+  current=0; score=0; answers=new Array(questions.length).fill(null);
+  quizStartTime=Date.now(); quizEndTime=null;
+  buildDots(); renderQ(); startElapsedTimer();
+  showScreen('screen-quiz');
+}
+
+function formatTime(s){
+  var m=Math.floor(s/60).toString().padStart(2,'0');
+  var sec=(s%60).toString().padStart(2,'0');
+  return m+':'+sec;
+}
+
+function startElapsedTimer(){
+  clearInterval(elapsedInterval);
+  elapsedInterval=setInterval(function(){
+    var el=document.getElementById('elapsed-display');
+    if(el) el.textContent=formatTime(Math.floor((Date.now()-quizStartTime)/1000));
+  },1000);
+}
+
+function buildDots(){
+  var c=document.getElementById('prog-dots'); c.innerHTML='';
+  questions.forEach(function(_,i){
+    var d=document.createElement('div');
+    d.className='p-dot'; d.id='dot-'+i;
+    c.appendChild(d);
+  });
+}
+
+function updateDots(){
+  questions.forEach(function(q,i){
+    var d=document.getElementById('dot-'+i);
+    if(!d) return;
+    d.className='p-dot';
+    if(i===current) d.classList.add('current');
+    else if(answers[i]!==null && answers[i]!==-1) d.classList.add(answers[i]===q.ans?'done-right':'done-wrong');
+    else if(answers[i]===-1) d.classList.add('done-wrong');
+  });
+}
+
+function renderQ(){
+  clearInterval(questionTimer);
+  timeLeft=20; updateTimerUI(); startQTimer();
+  var q=questions[current];
+  document.getElementById('q-num').textContent=current+1;
+  document.getElementById('q-cat').textContent=q.cat;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('live-score').textContent=score;
+  document.getElementById('prog-fill').style.width=(current/questions.length*100)+'%';
+  var answered=answers[current]!==null;
+  var fact=document.getElementById('q-fact');
+  fact.style.display=answered?'block':'none';
+  if(answered) fact.innerHTML='<strong>Did you know?</strong> '+q.fact;
+  var opts=document.getElementById('q-options'); opts.innerHTML='';
+  var letters=['A','B','C','D'];
+  q.opts.forEach(function(o,i){
+    var btn=document.createElement('button');
+    btn.className='opt'; btn.disabled=answered;
+    btn.innerHTML='<span class="opt-letter">'+letters[i]+'</span>'+o;
+    if(answered){
+      if(i===q.ans) btn.classList.add(answers[current]===i?'correct':'reveal');
+      else if(i===answers[current]) btn.classList.add('wrong');
+    } else {
+      btn.onclick=function(){pickAnswer(i);};
+    }
+    opts.appendChild(btn);
+  });
+  document.getElementById('btn-prev').disabled=current===0;
+  document.getElementById('btn-next').style.display=(answered&&current<questions.length-1)?'block':'none';
+  document.getElementById('btn-finish').style.display=(answered&&current===questions.length-1)?'block':'none';
+  updateDots();
+}
+
+function pickAnswer(i){
+  clearInterval(questionTimer);
+  answers[current]=i;
+  if(i===questions[current].ans) score++;
+  renderQ();
+}
+
+function startQTimer(){
+  questionTimer=setInterval(function(){
+    timeLeft--;
+    updateTimerUI();
+    if(timeLeft<=0){
+      clearInterval(questionTimer);
+      if(answers[current]===null){answers[current]=-1; renderQ();}
+    }
+  },1000);
+}
+
+function updateTimerUI(){
+  var arc=document.getElementById('timer-arc');
+  var num=document.getElementById('timer-num');
+  if(!arc||!num) return;
+  arc.style.strokeDashoffset=CIRC_SMALL*(1-timeLeft/20);
+  arc.style.stroke=timeLeft<=5?'#d63c3c':timeLeft<=10?'#e8a020':'#2eb870';
+  num.textContent=timeLeft;
+  num.style.color=timeLeft<=5?'#d63c3c':'#fff';
+}
+
+function prevQ(){if(current>0){current--;renderQ();}}
+function nextQ(){if(current<questions.length-1){current++;renderQ();}}
+
+function finishQuiz(){
+  clearInterval(questionTimer);
+  clearInterval(elapsedInterval);
+  quizEndTime=Date.now();
+  showResult();
+}
+
+function showResult(){
+  var totalSec=Math.floor((quizEndTime-quizStartTime)/1000);
+  var pct=Math.round(score/questions.length*100);
+  var skipped=answers.filter(function(a){return a===null||a===-1;}).length;
+  var wrong=questions.length-score-skipped;
+  document.getElementById('res-score').textContent=score;
+  document.getElementById('rs-correct').textContent=score;
+  document.getElementById('rs-wrong').textContent=wrong;
+  document.getElementById('rs-skipped').textContent=skipped;
+  document.getElementById('rs-pct').textContent=pct+'%';
+  document.getElementById('res-pct').textContent=pct+'% correct';
+  document.getElementById('res-time').textContent=formatTime(totalSec);
+  var label,color;
+  if(pct>=90){label='Eco Champion! Trophy';color='#2eb870';}
+  else if(pct>=70){label='Green Thinker Leaf';color='#4caf50';}
+  else if(pct>=50){label='Getting There! Seedling';color='#e8a020';}
+  else{label='Keep Learning! Books';color='#d63c3c';}
+  document.getElementById('res-label').textContent=label;
+  document.getElementById('res-arc').style.stroke=color;
+  document.getElementById('rs-pct').style.color=color;
+  document.getElementById('res-name').textContent=user.name+(user.cls?' - '+user.cls:'');
+  document.getElementById('res-inst').textContent=(user.type?user.type+' - ':'')+user.inst;
+  document.getElementById('res-avatar').textContent=user.name.charAt(0).toUpperCase();
+  setTimeout(function(){
+    var arc=document.getElementById('res-arc');
+    arc.style.transition='stroke-dashoffset 1.2s ease';
+    arc.style.strokeDashoffset=CIRC_LARGE*(1-pct/100);
+  },200);
+  var wrongQs=questions.filter(function(q,i){return answers[i]!==null && answers[i]!==q.ans;});
+  var rev=document.getElementById('review-section');
+  var list=document.getElementById('review-list');
+  if(wrongQs.length>0){
+    rev.style.display='block';
+    list.innerHTML=wrongQs.map(function(q){
+      return '<div class="review-item">'+q.q+'<span class="correct-ans">Correct: '+q.opts[q.ans]+'</span></div>';
+    }).join('');
+  } else { rev.style.display='none'; }
+  showScreen('screen-result');
+}
+
+function retakeQuiz(){
+  current=0; score=0; answers=new Array(questions.length).fill(null);
+  quizStartTime=Date.now(); quizEndTime=null;
+  buildDots(); renderQ(); startElapsedTimer();
+  showScreen('screen-quiz');
+}
+</script>
+</body>
+</html>
