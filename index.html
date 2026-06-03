@@ -119,9 +119,9 @@ select option{background:#1a3d28;color:var(--wh);}
 <div id="screen-land" class="screen active">
   <div class="hero-tag"><div class="dot-pulse"></div>Sustainability Quiz 2025</div>
   <h1 class="hero-title">How well do you know<br><span>Planet Earth?</span></h1>
-  <p class="hero-desc">Test your knowledge on waste management, circular economy, climate action, plastic pollution, and more — across 50 questions.</p>
+  <p class="hero-desc">Test your knowledge on waste management, circular economy, climate action, plastic pollution, and more — 50 questions drawn randomly from a pool of 150, shuffled every attempt.</p>
   <div class="info-pills">
-    <div class="pill">&#128203; 50 Questions</div>
+    <div class="pill">&#128203; 50 Questions (from 150)</div>
     <div class="pill">&#9201; 20 sec per question</div>
     <div class="pill">&#127942; Top 5 shortlisted</div>
     <div class="pill">&#127891; Schools &amp; Universities</div>
@@ -183,7 +183,7 @@ select option{background:#1a3d28;color:var(--wh);}
 <!-- QUIZ -->
 <div id="screen-quiz" class="screen">
   <div class="quiz-meta">
-    <div class="q-counter">Q <span id="q-num">1</span> / 50</div>
+    <div class="q-counter">Q <span id="q-num">1</span> / <span id="q-total">150</span></div>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <div class="elapsed-badge">&#9201; <span id="elapsed-display">00:00</span></div>
       <div class="score-badge">&#127807; <span id="live-score">0</span> pts</div>
@@ -209,6 +209,7 @@ select option{background:#1a3d28;color:var(--wh);}
   </div>
   <div class="quiz-nav">
     <button class="btn-secondary" id="btn-prev" onclick="prevQ()">&#8592; Back</button>
+    <button class="btn-secondary" id="btn-skip" onclick="skipQ()" style="background:rgba(232,160,32,.1);border-color:rgba(232,160,32,.35);color:#f0c060;">Skip &#8594;&#8594;</button>
     <button class="btn-secondary" id="btn-next" onclick="nextQ()" style="display:none;">Next &#8594;</button>
     <button class="btn-primary" id="btn-finish" onclick="finishQuiz()" style="display:none;max-width:180px;">Finish Quiz</button>
   </div>
@@ -225,7 +226,7 @@ select option{background:#1a3d28;color:var(--wh);}
       </svg>
       <div class="result-center">
         <div class="result-score" id="res-score">0</div>
-        <div class="result-total">out of 50</div>
+        <div class="result-total">out of <span id="res-total">150</span></div>
       </div>
     </div>
     <div class="result-label" id="res-label">Well done!</div>
@@ -255,12 +256,38 @@ select option{background:#1a3d28;color:var(--wh);}
     <div class="review-title">Review incorrect answers</div>
     <div id="review-list"></div>
   </div>
-  <div class="result-btns">
-    <button class="btn-secondary" onclick="retakeQuiz()">Try again</button>
-    <button class="btn-primary" onclick="window.print()">&#128424; Save / Print result</button>
+  <div class="result-btns" style="flex-wrap:wrap;gap:8px;">
+    <button class="btn-secondary" onclick="retakeQuiz()" style="flex:1;min-width:120px;">Try again</button>
+    <button class="btn-primary" onclick="openCertificate()" style="flex:1;min-width:140px;">&#127891; Get Certificate</button>
+    <button class="btn-primary" onclick="showLeaderboard()" style="flex:1;min-width:140px;background:#1a5c3a;border:1px solid #2eb870;">&#127942; Top Scores</button>
   </div>
 </div>
 </div>
+<!-- CERTIFICATE SCREEN -->
+<div id="screen-cert" class="screen">
+  <div style="text-align:center;margin-bottom:1.5rem;">
+    <h2 style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:6px;">Your Certificate</h2>
+    <p style="font-size:13px;color:rgba(249,250,245,.5);">Download or print your participation certificate</p>
+  </div>
+  <div id="cert-container" style="background:#fff;border-radius:16px;overflow:hidden;margin-bottom:1.5rem;box-shadow:0 8px 40px rgba(0,0,0,.4);">
+    <canvas id="cert-canvas" style="width:100%;display:block;"></canvas>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;">
+    <button class="btn-secondary" onclick="showScreen('screen-result')">&#8592; Back to results</button>
+    <button class="btn-primary" onclick="downloadCert()">&#11015; Download Certificate</button>
+  </div>
+</div>
+
+<!-- LEADERBOARD SCREEN -->
+<div id="screen-lb" class="screen">
+  <div style="margin-bottom:1.5rem;">
+    <h2 style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:6px;">&#127942; Top Scores</h2>
+    <p style="font-size:13px;color:rgba(249,250,245,.5);">Best performers in this session</p>
+  </div>
+  <div id="lb-list" style="margin-bottom:1.5rem;"></div>
+  <button class="btn-secondary" onclick="showScreen('screen-result')">&#8592; Back to results</button>
+</div>
+
 
 <script>
 const INST_OPTIONS = {
@@ -331,7 +358,7 @@ function updateInstOptions() {
   };
 }
 
-var questions = [
+var ALL_QUESTIONS = [
   {cat:"Climate Science",q:"Which gas is the primary contributor to the greenhouse effect caused by human activity?",opts:["Oxygen","Carbon dioxide","Nitrogen","Hydrogen"],ans:1,fact:"CO2 from burning fossil fuels is the leading human-caused greenhouse gas, trapping heat in the atmosphere."},
   {cat:"Climate Science",q:"The Paris Agreement aims to limit global temperature rise to no more than:",opts:["1 degree C above pre-industrial levels","1.5-2 degrees C above pre-industrial levels","3 degrees C above pre-industrial levels","4 degrees C above pre-industrial levels"],ans:1,fact:"The Paris Agreement (2015) calls for keeping warming well below 2 degrees C, aiming for 1.5 degrees C."},
   {cat:"Climate Science",q:"What percentage of Earth's surface is covered by oceans?",opts:["51%","61%","71%","81%"],ans:2,fact:"Oceans cover about 71% of Earth's surface and absorb around 30% of CO2 produced by humans."},
@@ -382,8 +409,138 @@ var questions = [
   {cat:"Youth & Climate Action",q:"Greta Thunberg's school strike for climate began in which year?",opts:["2015","2016","2018","2020"],ans:2,fact:"Greta Thunberg began striking outside the Swedish parliament in August 2018, sparking the global Fridays for Future movement."},
   {cat:"Youth & Climate Action",q:"The UN Sustainable Development Goal most directly related to sustainability education is:",opts:["SDG 3 Good Health","SDG 4 Quality Education","SDG 9 Industry and Innovation","SDG 16 Peace and Justice"],ans:1,fact:"SDG 4 includes a target on education for sustainable development and global citizenship."},
   {cat:"Youth & Climate Action",q:"India's National Action Plan on Climate Change (NAPCC) was launched in which year?",opts:["2000","2004","2008","2012"],ans:2,fact:"India's NAPCC was launched in 2008, covering 8 national missions including solar energy, water, and energy efficiency."},
-  {cat:"Youth & Climate Action",q:"The term 'environmental justice' means:",opts:["Punishing companies that pollute","Equal access to a clean environment and equal protection from environmental harm for all people","Protecting only endangered animals","Building more courts for eco-crimes"],ans:1,fact:"Environmental justice ensures marginalised communities, who often bear the heaviest pollution burden, have equal protection and voice."}
+  {cat:"Youth & Climate Action",q:"The term 'environmental justice' means:",opts:["Punishing companies that pollute","Equal access to a clean environment and equal protection from environmental harm for all people","Protecting only endangered animals","Building more courts for eco-crimes"],ans:1,fact:"Environmental justice ensures marginalised communities, who often bear the heaviest pollution burden, have equal protection and voice."},
+  // --- Additional 109 questions to reach 150 ---
+  {cat:"Climate Science",q:"What is the main source of methane emissions from agriculture?",opts:["Fertiliser runoff","Livestock digestion and manure","Crop burning","Pesticide use"],ans:1,fact:"Livestock, particularly cattle, produce methane during digestion (enteric fermentation), making agriculture a major CH4 source."},
+  {cat:"Climate Science",q:"Which of the following best describes 'carbon sequestration'?",opts:["Releasing CO2 into the atmosphere","Capturing and storing CO2 to prevent it reaching the atmosphere","Measuring CO2 levels in air","Taxing carbon emissions"],ans:1,fact:"Carbon sequestration includes natural methods (forests, oceans) and technological methods (CCS) to remove CO2 from the atmosphere."},
+  {cat:"Climate Science",q:"The term 'net zero' emissions means:",opts:["Producing no greenhouse gases whatsoever","Balancing greenhouse gas emissions with removals so net additions to atmosphere are zero","Reducing emissions by 50%","Using only renewable energy"],ans:1,fact:"Net zero allows some residual emissions as long as equivalent amounts are removed by forests, soils, or technology."},
+  {cat:"Climate Science",q:"Which international body publishes the most authoritative scientific reports on climate change?",opts:["UNEP","WHO","IPCC","World Bank"],ans:2,fact:"The Intergovernmental Panel on Climate Change (IPCC) synthesises global climate science for policymakers."},
+  {cat:"Climate Science",q:"Ocean acidification is caused by:",opts:["Warming ocean temperatures","Oceans absorbing excess CO2 from the atmosphere","Plastic pollution","Oil spills"],ans:1,fact:"When CO2 dissolves in seawater it forms carbonic acid, lowering pH and threatening coral reefs and shell-forming creatures."},
+  {cat:"Climate Science",q:"What is a 'carbon sink'?",opts:["A tax on carbon","A reservoir that absorbs more carbon than it releases","A type of pollution","A unit for measuring emissions"],ans:1,fact:"Forests, oceans, and soil are major carbon sinks. When sinks degrade they can become carbon sources."},
+  {cat:"Climate Science",q:"Which greenhouse gas has the highest global warming potential over 100 years?",opts:["CO2","Methane","Nitrous oxide","Sulphur hexafluoride"],ans:3,fact:"SF6 has a GWP of about 23,500 over 100 years, though it is emitted in tiny quantities compared to CO2."},
+  {cat:"Climate Science",q:"'Permafrost thaw' is a major climate concern because:",opts:["It floods coastal cities","It releases stored methane and CO2 into the atmosphere","It causes earthquakes","It destroys crops immediately"],ans:1,fact:"Thawing permafrost releases vast stores of carbon frozen for millennia, potentially triggering runaway warming."},
+  {cat:"Climate Science",q:"Which sector contributes the most to global CO2 emissions?",opts:["Buildings","Transport","Energy and heat production","Agriculture"],ans:2,fact:"Energy and heat production from fossil fuels accounts for the largest share of global CO2 emissions at around 40%."},
+  {cat:"Climate Science",q:"What does 'climate adaptation' mean?",opts:["Reducing greenhouse gas emissions","Adjusting to the current and expected effects of climate change","Planting more trees","Moving to a colder country"],ans:1,fact:"Adaptation measures — like flood defences or drought-resistant crops — help communities cope with unavoidable climate impacts."},
+  {cat:"Circular Economy",q:"What is 'industrial symbiosis'?",opts:["Factories that only produce eco-products","Businesses sharing resources so one's waste becomes another's raw material","Government regulation of industry","A type of organic farming"],ans:1,fact:"Industrial symbiosis, as practised in Kalundborg, Denmark, creates networks where waste streams are exchanged between companies."},
+  {cat:"Circular Economy",q:"Which of the following best describes a 'take-back scheme'?",opts:["Returning unwanted gifts to a shop","Manufacturers accepting end-of-life products back for reuse or recycling","Buying second-hand products","Donating products to charity"],ans:1,fact:"Take-back schemes shift end-of-life responsibility to producers, encouraging better product design for disassembly."},
+  {cat:"Circular Economy",q:"'Biomimicry' in design refers to:",opts:["Growing products from seeds","Imitating nature's strategies to solve human design challenges","Using only biological materials","Studying animal behaviour"],ans:1,fact:"Biomimicry looks at how nature has solved problems over 3.8 billion years — e.g., Velcro was inspired by burdock burrs."},
+  {cat:"Circular Economy",q:"What is 'dematerialisation' in the context of sustainability?",opts:["Converting physical products to digital ones","Reducing the amount of material needed to deliver a product or service","Destroying waste materials","Using less packaging"],ans:1,fact:"Dematerialisation means delivering more value with less physical material — e.g., digital music vs CDs."},
+  {cat:"Circular Economy",q:"Which European country is often cited as a leader in circular economy policy?",opts:["Greece","Netherlands","Poland","Romania"],ans:1,fact:"The Netherlands has a national goal to halve virgin material use by 2030 and is a global circular economy leader."},
+  {cat:"Circular Economy",q:"A 'sharing economy' model contributes to circular principles by:",opts:["Increasing production","Maximising utilisation of products and assets already produced","Reducing innovation","Encouraging disposability"],ans:1,fact:"Platforms like tool libraries, car-sharing, and clothing swaps increase the utilisation rate of existing goods, reducing production demand."},
+  {cat:"Circular Economy",q:"What does 'design for disassembly' mean?",opts:["Making products easier to break","Designing products so components can be easily separated for repair, reuse, or recycling","Decorating products with removable parts","Packaging that tears open"],ans:1,fact:"Design for disassembly reduces the cost and effort of recovering materials at end of product life."},
+  {cat:"Circular Economy",q:"'Servicisation' of products is associated with which circular economy benefit?",opts:["Cheaper products for consumers","Extended product lifespans because the seller retains responsibility","Faster delivery","More product variety"],ans:1,fact:"When sellers retain ownership (e.g., leasing tyres by km), they have financial incentive to maximise product life."},
+  {cat:"Plastic Pollution",q:"What does BPA stand for and why is it controversial?",opts:["Bio-Plastic Agent, a new type of bio-plastic","Bisphenol A, a chemical in some plastics linked to health concerns","British Plastics Alliance","Basic Polymer Additive"],ans:1,fact:"BPA is an industrial chemical used in polycarbonate plastics that has been linked to hormonal disruption in some studies."},
+  {cat:"Plastic Pollution",q:"Which country generates the most plastic waste per capita?",opts:["USA","China","India","Australia"],ans:0,fact:"The United States generates the most plastic waste per capita globally, according to studies published in Science Advances."},
+  {cat:"Plastic Pollution",q:"'Bioplastics' are always environmentally friendly — true or false?",opts:["True, they are always compostable","False, many bioplastics require industrial composting and do not biodegrade in landfills","True, they release no CO2","False, they are worse than regular plastic"],ans:1,fact:"Most bioplastics require specific industrial composting conditions and can contaminate conventional plastic recycling streams."},
+  {cat:"Plastic Pollution",q:"What is 'chemical recycling' of plastics?",opts:["Washing plastics with chemicals","Breaking plastics down into monomers or fuels using chemical processes","Dyeing plastics different colours","Testing plastics for toxins"],ans:1,fact:"Chemical recycling can handle plastic types that mechanical recycling cannot, but is energy-intensive and still at small scale."},
+  {cat:"Plastic Pollution",q:"Nurdles are:",opts:["Type of micro-organisms in soil","Pre-production plastic pellets that are a major source of ocean pollution","Biodegradable packaging pieces","Chemical additives in plastics"],ans:1,fact:"Billions of nurdles, the tiny pellets used to make all plastic products, spill into waterways every year during production and transport."},
+  {cat:"Plastic Pollution",q:"The UN Global Plastics Treaty, currently being negotiated, aims to:",opts:["Ban all plastic by 2030","Create a legally binding agreement to end plastic pollution","Tax all plastic products globally","Replace plastic with glass worldwide"],ans:1,fact:"The treaty, under negotiation since 2022, aims to address the full lifecycle of plastics — production, design, and waste management."},
+  {cat:"Plastic Pollution",q:"'Phantom debris' in oceans refers to:",opts:["Ghost ships","Abandoned fishing gear that continues to trap and kill marine life","Invisible microplastics","Oil slicks"],ans:1,fact:"Derelict fishing gear — ghost nets, traps, lines — accounts for around 46% of the Great Pacific Garbage Patch by weight."},
+  {cat:"Waste Management",q:"What is 'anaerobic digestion' used for in waste management?",opts:["Sorting recyclables","Breaking down organic waste without oxygen to produce biogas and digestate","Burning waste at high temperatures","Filtering water"],ans:1,fact:"Anaerobic digestion converts food and agricultural waste into renewable biogas (energy) and nutrient-rich digestate (fertiliser)."},
+  {cat:"Waste Management",q:"What does 'sanitary landfill' mean compared to an open dump?",opts:["A landfill that smells nice","An engineered landfill with liners and leachate collection to prevent pollution","A landfill near hospitals","A landfill for medical waste only"],ans:1,fact:"Sanitary landfills use clay or plastic liners, leachate collection, and daily cover of waste to reduce environmental impact."},
+  {cat:"Waste Management",q:"Which Indian city pioneered large-scale door-to-door waste segregation?",opts:["Mumbai","Bengaluru","Pune","Chennai"],ans:2,fact:"Pune's SWaCH cooperative model, run by waste pickers, is one of India's most successful urban waste segregation programmes."},
+  {cat:"Waste Management",q:"What is 'incineration with energy recovery'?",opts:["Burning waste illegally in fields","Burning waste in controlled facilities to generate electricity or heat","Using old incense","Solar-powered burning"],ans:1,fact:"Waste-to-energy incineration reduces landfill volume and generates power, but must meet strict emission standards."},
+  {cat:"Waste Management",q:"What is the purpose of a Material Recovery Facility (MRF)?",opts:["Manufacturing new materials","Sorting collected recyclables into different material streams","Storing hazardous materials","Conducting environmental research"],ans:1,fact:"MRFs use conveyor belts, magnets, screens, and air jets to separate paper, plastics, metals, and glass for recycling."},
+  {cat:"Waste Management",q:"Biomedical waste is treated separately because:",opts:["It is too valuable to throw away","It can spread infectious diseases and contains hazardous chemicals","It is heavier than other waste","It cannot be recycled"],ans:1,fact:"Hospitals generate waste including sharps, body fluids, and expired medicines that require autoclaving, incineration, or chemical treatment."},
+  {cat:"Waste Management",q:"Which waste type contributes most to greenhouse gas emissions in landfills?",opts:["Plastic","Metal","Organic / food waste","Glass"],ans:2,fact:"Organic waste decomposing in landfills without oxygen produces methane, a potent greenhouse gas."},
+  {cat:"Upcycling & Recycling",q:"What is 'closed-loop recycling'?",opts:["Recycling that never ends","Recycling a material back into the same product type indefinitely","Recycling in circular buildings","Keeping recyclables in a local area"],ans:1,fact:"Aluminium and glass can be recycled back into new aluminium and glass indefinitely — a true closed loop."},
+  {cat:"Upcycling & Recycling",q:"What is the main challenge of recycling multi-layer packaging (e.g., chip packets)?",opts:["It is too expensive to collect","The multiple bonded materials are difficult to separate economically","It is too light to sort","It has no market value"],ans:1,fact:"Multi-layer laminates mix plastics, aluminium, and paper that cannot be separated by standard processes, making them largely non-recyclable."},
+  {cat:"Upcycling & Recycling",q:"'Textile recycling' is important because:",opts:["It makes clothes cheaper","Around 85% of textiles go to landfill globally, representing massive resource loss","It creates new fashion trends","It reduces water bills"],ans:1,fact:"Only 1% of clothing is recycled into new clothing. Most textile waste is incinerated or landfilled."},
+  {cat:"Upcycling & Recycling",q:"What is 'precious plastic' in the upcycling community?",opts:["Expensive jewellery made from plastic","An open-source platform providing machines and methods to recycle plastic locally","A brand of luxury plastics","A government recycling scheme"],ans:1,fact:"Precious Plastic is a global community offering open-source blueprints for small shredders, extruders, and moulds to recycle plastic locally."},
+  {cat:"Upcycling & Recycling",q:"'Composites' (mixed material products) are difficult to recycle because:",opts:["They are too colourful","Combining materials in ways that cannot be separated renders them non-recyclable as pure streams","Composites are too new","They have toxic coatings"],ans:1,fact:"Carbon fibre reinforced plastics, for example, are extremely hard to recycle and most end up in landfill."},
+  {cat:"Sustainable Living",q:"What is 'conscious consumerism'?",opts:["Buying as much as possible","Making purchasing decisions based on environmental, social and ethical impact","Shopping only at local stores","Avoiding all branded products"],ans:1,fact:"Conscious consumers research product origins, labour practices, and environmental impact before buying."},
+  {cat:"Sustainable Living",q:"A plant-based diet can reduce a person's food-related carbon footprint by approximately:",opts:["5-10%","50-75%","10-20%","95-100%"],ans:1,fact:"Shifting to a plant-based diet is one of the most powerful individual actions, cutting food emissions by up to 73% in high-income countries."},
+  {cat:"Sustainable Living",q:"What is 'greenwashing'?",opts:["Washing clothes in eco-friendly detergent","Making misleading claims about environmental benefits to attract eco-conscious consumers","Painting buildings green","A type of sustainable farming"],ans:1,fact:"Greenwashing misleads consumers into thinking products or companies are more sustainable than they actually are."},
+  {cat:"Sustainable Living",q:"Which everyday habit uses the most domestic water?",opts:["Drinking and cooking","Toilet flushing","Hand washing","Dishwashing"],ans:1,fact:"Toilet flushing accounts for about 30% of indoor household water use in most countries."},
+  {cat:"Sustainable Living",q:"'Energy poverty' refers to:",opts:["Countries with too much energy","Lack of access to affordable, reliable, and modern energy services","People who waste energy","High energy prices"],ans:1,fact:"Around 700 million people globally lack access to electricity, limiting education, health, and economic opportunities."},
+  {cat:"Sustainable Living",q:"What is the environmental benefit of using a reusable water bottle?",opts:["Saves water","Eliminates demand for single-use PET bottles, reducing plastic waste and fossil fuel use","Tastes better","Is always cheaper"],ans:1,fact:"Producing a single PET water bottle requires about 250ml of oil. A reusable bottle used 100+ times cuts that impact dramatically."},
+  {cat:"Sustainable Living",q:"Which appliance typically uses the most electricity in an average home?",opts:["Television","Washing machine","Refrigerator","Mobile phone charger"],ans:2,fact:"Refrigerators run 24/7 and are typically among the largest electricity consumers in a household."},
+  {cat:"Sustainable Living",q:"What does 'food miles' refer to?",opts:["Distance a farmer walks","The distance food travels from production to consumer, contributing to transport emissions","Calories in food","The size of a farm"],ans:1,fact:"Eating locally reduces food miles, though growing conditions matter too — locally grown but energy-intensive greenhouse food can have a higher footprint."},
+  {cat:"Biodiversity & Nature",q:"What percentage of species on Earth are currently threatened with extinction?",opts:["About 1%","About 10%","Over 25%","About 50%"],ans:2,fact:"The IUCN Red List indicates that over 25% of assessed species are threatened, driven by habitat loss, overexploitation, and climate change."},
+  {cat:"Biodiversity & Nature",q:"What is 'rewilding'?",opts:["Making pets wild again","Restoring natural processes and reintroducing keystone species to degraded ecosystems","Illegal hunting","Growing wild flowers in gardens"],ans:1,fact:"Rewilding projects like reintroducing wolves to Yellowstone have demonstrated cascading ecosystem benefits."},
+  {cat:"Biodiversity & Nature",q:"Coral reefs cover what fraction of the ocean floor but support what share of marine species?",opts:["0.1% of floor, ~25% of species","1% of floor, ~10% of species","5% of floor, ~50% of species","0.5% of floor, ~5% of species"],ans:0,fact:"Coral reefs cover less than 0.1% of the ocean floor but are home to more than 25% of all marine species."},
+  {cat:"Biodiversity & Nature",q:"'Pollinator decline' is a major ecological concern because:",opts:["Bees make honey we like","Around 75% of flowering plants and 35% of food crops depend on animal pollinators","Butterflies are beautiful","Wasps would take over"],ans:1,fact:"Without pollinators, significant portions of global food supply and wild plant diversity would be lost."},
+  {cat:"Biodiversity & Nature",q:"Which Indian state has the highest forest cover percentage?",opts:["Kerala","Arunachal Pradesh","Mizoram","Madhya Pradesh"],ans:2,fact:"Mizoram has the highest percentage of forest cover relative to its total geographical area among Indian states."},
+  {cat:"Biodiversity & Nature",q:"The term 'endemic species' means:",opts:["A species found only in one specific geographic region","A species that is invasive","A species that migrates","A species that is domesticated"],ans:0,fact:"Endemic species are found nowhere else on Earth, making local habitat destruction an irreversible extinction event for them."},
+  {cat:"Biodiversity & Nature",q:"What is the significance of the Western Ghats for India's biodiversity?",opts:["They are the tallest mountains in India","They are a global biodiversity hotspot with very high levels of endemic species","They are the main source of coal","They are home to India's largest city"],ans:1,fact:"The Western Ghats is one of only 8 'hottest hotspots' of biodiversity on Earth, harbouring thousands of endemic species."},
+  {cat:"Biodiversity & Nature",q:"What does 'habitat fragmentation' mean?",opts:["Creating more habitats","Dividing continuous natural habitats into smaller isolated patches","Transplanting habitats","Restoring degraded habitats"],ans:1,fact:"Fragmentation isolates wildlife populations, reducing genetic diversity and increasing extinction risk."},
+  {cat:"Youth & Climate Action",q:"What is 'climate anxiety'?",opts:["Fear of cold weather","Chronic fear or distress about climate change and its impacts","Worry about energy bills","Fear of natural disasters only"],ans:1,fact:"Climate anxiety is an increasingly recognised psychological condition, particularly among young people, driven by concerns about the climate crisis."},
+  {cat:"Youth & Climate Action",q:"The 'Fridays for Future' movement was inspired by:",opts:["A Friday film festival","Greta Thunberg's weekly school strikes outside the Swedish parliament","A global agreement signed on a Friday","Student holiday campaigning"],ans:1,fact:"Greta Thunberg's strike beginning in August 2018 sparked a global youth movement demanding political action on climate."},
+  {cat:"Youth & Climate Action",q:"What is 'climate literacy'?",opts:["Ability to read weather maps","Understanding the science, impacts, and solutions of climate change","Knowledge of climate history only","A government certification"],ans:1,fact:"Climate literacy enables citizens to make informed decisions about consumption, voting, and lifestyle that affect the climate."},
+  {cat:"Youth & Climate Action",q:"Which SDG specifically addresses Climate Action?",opts:["SDG 7","SDG 11","SDG 13","SDG 15"],ans:2,fact:"SDG 13 — Climate Action — calls for urgent measures to combat climate change and its impacts."},
+  {cat:"Youth & Climate Action",q:"The concept of 'intergenerational equity' in sustainability means:",opts:["Young and old working together","Meeting present needs without compromising the ability of future generations to meet theirs","Sharing resources between countries","Equal pay for all workers"],ans:1,fact:"Intergenerational equity is at the core of the Brundtland Commission's definition of sustainable development."},
+  {cat:"Youth & Climate Action",q:"India's Green Skills programme focuses on:",opts:["Teaching gardening in schools","Equipping workers with knowledge and skills to build and maintain a sustainable economy","Training environmental lawyers","Scholarships for ecology students"],ans:1,fact:"Green skills training prepares workers in sectors like renewable energy, waste management, and sustainable agriculture for the green economy."},
+  {cat:"Renewable Energy",q:"What is solar energy converted into using photovoltaic (PV) panels?",opts:["Heat","Electricity","Mechanical energy","Chemical energy"],ans:1,fact:"PV cells convert photons from sunlight directly into electricity through the photovoltaic effect."},
+  {cat:"Renewable Energy",q:"Which country leads the world in installed wind energy capacity?",opts:["USA","Germany","India","China"],ans:3,fact:"China has the world's largest installed wind energy capacity and continues to expand rapidly."},
+  {cat:"Renewable Energy",q:"What is 'net metering' in solar energy?",opts:["Measuring solar panel size","A system allowing solar panel owners to sell surplus electricity back to the grid","Checking solar efficiency","A type of solar battery"],ans:1,fact:"Net metering compensates rooftop solar users for excess electricity fed back into the grid, improving financial returns."},
+  {cat:"Renewable Energy",q:"Hydropower generates electricity by:",opts:["Burning water","Using the kinetic and potential energy of flowing or falling water to spin turbines","Heating water with the sun","Using tidal forces"],ans:1,fact:"Hydropower is the largest source of renewable electricity globally, generating about 16% of the world's electricity."},
+  {cat:"Renewable Energy",q:"What is a major environmental drawback of large hydropower dams?",opts:["They produce too much electricity","They displace communities, block fish migration, and flood ecosystems","They are too expensive","They cause air pollution"],ans:1,fact:"Large dams have displaced millions of people and destroyed river ecosystems globally, including critical fish spawning grounds."},
+  {cat:"Renewable Energy",q:"What is 'green hydrogen'?",opts:["Hydrogen that is coloured green","Hydrogen produced using renewable electricity to split water (electrolysis)","Hydrogen found in plants","A type of algae-based fuel"],ans:1,fact:"Green hydrogen is produced by electrolysis powered by renewable energy, making it a zero-carbon fuel for hard-to-decarbonise sectors."},
+  {cat:"Renewable Energy",q:"India's target for renewable energy capacity by 2030 is:",opts:["200 GW","500 GW","1000 GW","100 GW"],ans:1,fact:"India has committed to 500 GW of non-fossil fuel electricity capacity by 2030 as part of its nationally determined contributions."},
+  {cat:"Renewable Energy",q:"Which state in India has the highest solar energy potential?",opts:["Kerala","Rajasthan","Assam","Himachal Pradesh"],ans:1,fact:"Rajasthan, with its vast arid landscape and high solar irradiance, has the highest solar energy potential in India."},
+  {cat:"Renewable Energy",q:"What are 'energy storage systems' critical for in renewable energy?",opts:["Cooling solar panels","Storing excess energy generated during peak production for use when generation is low","Transmitting electricity","Producing hydrogen"],ans:1,fact:"Batteries and other storage systems address the intermittency of solar and wind, enabling 24/7 clean power supply."},
+  {cat:"Renewable Energy",q:"Tidal energy captures power from:",opts:["Wind over the ocean","The rise and fall of ocean tides driven by gravitational forces","Ocean temperature differences","Waves on the surface"],ans:1,fact:"Tidal power is highly predictable, unlike solar and wind, making it a reliable but geographically limited renewable resource."},
+  {cat:"Water & Oceans",q:"What percentage of Earth's water is freshwater accessible for human use?",opts:["About 30%","About 10%","Less than 1%","About 5%"],ans:2,fact:"While 2.5% of Earth's water is freshwater, most is locked in ice caps and glaciers, leaving less than 1% accessible."},
+  {cat:"Water & Oceans",q:"What is 'water stress'?",opts:["Pressure from water pipes","A condition where water demand exceeds available supply or quality is too poor","Flooding in cities","Ocean pollution"],ans:1,fact:"India has 17% of the world's population but only 4% of its freshwater resources, making water stress a serious national issue."},
+  {cat:"Water & Oceans",q:"Eutrophication of water bodies is caused by:",opts:["Plastic pollution","Excess nutrients (especially nitrogen and phosphorus) causing algal blooms that deplete oxygen","Oil spills","Acid rain"],ans:1,fact:"Agricultural runoff carrying fertilisers causes algal blooms that block light and deplete oxygen, creating dead zones."},
+  {cat:"Water & Oceans",q:"What is 'rainwater harvesting'?",opts:["Forecasting rain","Collecting and storing rainwater for later use","Cloud seeding","Measuring rainfall"],ans:1,fact:"Rainwater harvesting reduces pressure on groundwater and municipalities, and is mandated in several Indian states."},
+  {cat:"Water & Oceans",q:"Which ocean covers the largest area on Earth?",opts:["Atlantic Ocean","Indian Ocean","Arctic Ocean","Pacific Ocean"],ans:3,fact:"The Pacific Ocean covers more than 165 million square kilometres, making it larger than all of Earth's landmass combined."},
+  {cat:"Water & Oceans",q:"'Blue carbon' refers to:",opts:["Deep blue coloured oceans","Carbon stored in coastal and marine ecosystems like mangroves, salt marshes, and seagrasses","Carbon in the deep ocean only","Oceanic methane hydrates"],ans:1,fact:"Coastal blue carbon ecosystems store carbon up to 10 times more efficiently than terrestrial forests per unit area."},
+  {cat:"Water & Oceans",q:"What is a 'dead zone' in the ocean?",opts:["A region with no fish commercially","An area with very low oxygen levels where most marine life cannot survive","The deepest part of the ocean","A polluted coral reef"],ans:1,fact:"There are over 500 dead zones globally, mostly caused by agricultural runoff fuelling algal blooms that consume all oxygen."},
+  {cat:"Water & Oceans",q:"How much of global plastic waste ends up in the ocean annually?",opts:["Around 1 million tonnes","Around 8 million tonnes","Around 50 million tonnes","Around 100,000 tonnes"],ans:1,fact:"Approximately 8 million tonnes of plastic enter the oceans each year — equivalent to a rubbish truck every minute."},
+  {cat:"Water & Oceans",q:"What is the primary threat to mangrove forests globally?",opts:["Hurricanes","Coastal development, aquaculture, and pollution","Natural ageing","Competition from other tree species"],ans:1,fact:"Mangroves have declined by about 50% in the last 50 years, mainly due to conversion for shrimp farming and coastal development."},
+  {cat:"Water & Oceans",q:"'Virtual water' refers to:",opts:["Simulated water in computer models","The water embedded in the production of goods and services","Bottled mineral water","Desalinated water"],ans:1,fact:"Producing 1 kg of beef requires around 15,000 litres of virtual water, making diet a major factor in water conservation."},
+  {cat:"Air & Pollution",q:"What is PM2.5?",opts:["A type of pesticide","Fine particulate matter less than 2.5 micrometres that penetrates deep into lungs","A chemical in fertilisers","A unit of noise pollution"],ans:1,fact:"PM2.5 can penetrate the bloodstream, causing cardiovascular and respiratory disease. India has some of the world's highest PM2.5 levels."},
+  {cat:"Air & Pollution",q:"The main cause of smog in Indian cities during winter months is:",opts:["Factory emissions alone","A combination of vehicular emissions, crop stubble burning, and unfavourable weather conditions","Only Diwali firecrackers","Industrial cooling towers"],ans:1,fact:"Delhi's winter smog is a perfect storm of local emissions, stubble burning from Punjab/Haryana, and meteorological temperature inversions."},
+  {cat:"Air & Pollution",q:"Acid rain is caused by emissions of:",opts:["CO2 and methane","Sulphur dioxide and nitrogen oxides reacting with water vapour","Ozone and chlorine","Carbon monoxide and dust"],ans:1,fact:"SO2 and NOx from power plants and vehicles form sulphuric and nitric acids in clouds, damaging forests, soils, and buildings."},
+  {cat:"Air & Pollution",q:"Which gas depletes the ozone layer?",opts:["Carbon dioxide","Oxygen","Chlorofluorocarbons (CFCs)","Nitrogen"],ans:2,fact:"CFCs, once used in refrigerants and aerosols, destroy ozone molecules in the stratosphere. The Montreal Protocol phased them out."},
+  {cat:"Air & Pollution",q:"The Air Quality Index (AQI) measures:",opts:["Weather forecasts","The level of air pollution and its potential health effects","Wind speed","Visibility in fog"],ans:1,fact:"AQI combines concentrations of pollutants (PM2.5, PM10, NO2, O3, CO, SO2) into a single number with colour-coded health guidance."},
+  {cat:"Air & Pollution",q:"Indoor air pollution in rural India is mainly caused by:",opts:["Air conditioning units","Burning solid fuels (wood, dung, crop residue) for cooking indoors","Pet animals","Synthetic carpets"],ans:1,fact:"Around 600,000 Indians die prematurely each year from indoor air pollution caused by solid fuel combustion."},
+  {cat:"Air & Pollution",q:"What is 'ground-level ozone' and how is it formed?",opts:["Ozone from the stratosphere falling down","A pollutant formed when NOx and VOCs react in sunlight — harmful to lungs","Pure oxygen at ground level","A beneficial air cleaning agent"],ans:1,fact:"Unlike protective stratospheric ozone, ground-level ozone causes lung damage, reduces crop yields, and contributes to smog."},
+  {cat:"Air & Pollution",q:"Noise pollution primarily affects:",opts:["Only hearing","Hearing, cardiovascular health, sleep, and cognitive performance","Only wildlife","Only construction workers"],ans:1,fact:"Chronic noise exposure is linked to hypertension, stress, sleep disorders, and cognitive impairment in children near highways."},
+  {cat:"Air & Pollution",q:"What does the Montreal Protocol regulate?",opts:["Ocean dumping","Substances that deplete the ozone layer","Greenhouse gas emissions","Nuclear testing"],ans:1,fact:"The Montreal Protocol (1987) is considered the most successful environmental treaty, phasing out over 100 ozone-depleting substances."},
+  {cat:"Air & Pollution",q:"Which mode of transport in cities contributes most to nitrogen oxide pollution?",opts:["Bicycles","Diesel vehicles","Electric trains","Pedestrians"],ans:1,fact:"Diesel engines emit high levels of NOx, contributing significantly to urban air pollution and respiratory health problems."},
+  {cat:"Forests & Land Use",q:"What percentage of Earth's land surface is covered by forests?",opts:["About 10%","About 20%","About 31%","About 50%"],ans:2,fact:"Forests cover about 31% of land and are home to 80% of terrestrial biodiversity."},
+  {cat:"Forests & Land Use",q:"Deforestation in the Amazon is primarily driven by:",opts:["Illegal logging for furniture","Agricultural expansion (cattle ranching and soy farming)","Mining for gold","Urban expansion"],ans:1,fact:"Around 80% of Amazon deforestation is caused by cattle ranching, with soy cultivation also a major driver."},
+  {cat:"Forests & Land Use",q:"What is 'agroforestry'?",opts:["Large-scale forest clearing for farming","Integrating trees and shrubs into crop and livestock systems","Only growing fruit trees","Farming exclusively in forests"],ans:1,fact:"Agroforestry can increase biodiversity, sequester carbon, reduce erosion, and improve farm productivity simultaneously."},
+  {cat:"Forests & Land Use",q:"REDD+ is an international framework that stands for:",opts:["Reforestation and Environmental Development Directive","Reducing Emissions from Deforestation and Forest Degradation, plus conservation","Rapid Eco-Development and Decarbonisation","Regional Energy Data Dashboard"],ans:1,fact:"REDD+ provides financial incentives to developing countries for reducing deforestation and managing forests sustainably."},
+  {cat:"Forests & Land Use",q:"Soil erosion leads to:",opts:["More fertile land","Loss of topsoil, reduced agricultural productivity, and increased flooding","Better crop yields","More wildlife habitat"],ans:1,fact:"It takes up to 1,000 years to form 1cm of topsoil. Erosion from deforestation and overgrazing threatens global food security."},
+  {cat:"Forests & Land Use",q:"What is 'desertification'?",opts:["Turning deserts into farmland","Land degradation in arid areas caused by climate variation and human activities","A type of deforestation","Natural desert expansion"],ans:1,fact:"Desertification affects over a billion people, driven by overgrazing, poor irrigation, deforestation, and changing rainfall patterns."},
+  {cat:"Forests & Land Use",q:"Which Indian programme focuses on increasing green cover along railway lines and highways?",opts:["Swachh Bharat","Green India Mission","National Highway Plantation Scheme","Van Mahotsav"],ans:1,fact:"The Green India Mission aims to increase forest cover on 5 million hectares and improve quality of forest on another 5 million."},
+  {cat:"Forests & Land Use",q:"'Slash and burn' agriculture (shifting cultivation) can be sustainable when:",opts:["Never, it always destroys forests","Practiced at low population density with long fallow periods allowing forest regeneration","Done with machines","Restricted to jungles"],ans:1,fact:"Traditional shifting cultivation with 15–20 year fallow periods allowed forests to regenerate, but high population pressure now prevents this."},
+  {cat:"Forests & Land Use",q:"What is the significance of peatlands for climate?",opts:["They produce more oxygen than forests","They store twice as much carbon as all the world's forests despite covering only 3% of land","They are the largest water reservoirs","They have no climate significance"],ans:1,fact:"Peatlands are the largest natural terrestrial carbon store. When drained or burned, they release massive amounts of CO2."},
+  {cat:"Forests & Land Use",q:"Van Mahotsav is:",opts:["An annual tree-planting festival in India celebrating forests","A national park in Maharashtra","A sustainable timber brand","A Vedic ceremony"],ans:0,fact:"Van Mahotsav, started in 1950 by K.M. Munshi, is India's annual week-long tree-planting celebration held every July."},
+  {cat:"Indian Environmental Policy",q:"The Environment Protection Act of India was enacted in:",opts:["1972","1980","1986","1992"],ans:2,fact:"The EPA 1986 was enacted following the Bhopal gas tragedy and provides the central framework for environmental protection in India."},
+  {cat:"Indian Environmental Policy",q:"The National Green Tribunal (NGT) was established to:",opts:["Audit government spending on environment","Provide specialised judicial forum for environmental disputes and cases","Plant trees","Monitor pollution levels"],ans:1,fact:"The NGT, established in 2010, hears cases relating to environmental protection, forest conservation, and natural resource management."},
+  {cat:"Indian Environmental Policy",q:"Project Tiger was launched to protect:",opts:["All Indian wildlife","The Bengal Tiger from extinction","Tigers in zoos","Safari tourism"],ans:1,fact:"Project Tiger (1973) has grown from 9 reserves to over 50, and tiger numbers have more than doubled since its lowest point."},
+  {cat:"Indian Environmental Policy",q:"India's Swachh Bharat Abhiyan focuses primarily on:",opts:["Air quality improvement","Open defecation elimination and solid waste management","River cleaning","Forest conservation"],ans:1,fact:"Swachh Bharat Mission, launched in 2014, declared India ODF (open defecation free) and aims to transform urban and rural waste management."},
+  {cat:"Indian Environmental Policy",q:"Which Indian river was declared legally equivalent to a living person with rights in 2017 (later overturned)?",opts:["Ganga","Yamuna","Godavari","Cauvery"],ans:1,fact:"The Yamuna and Ganga were briefly granted legal personhood by the Uttarakhand High Court in 2017, a landmark environmental law case."},
+  {cat:"Indian Environmental Policy",q:"The Chipko Movement of the 1970s was a protest against:",opts:["Dam construction","Deforestation in Uttarakhand, where villagers hugged trees to prevent felling","Industrialisation","Plastic pollution"],ans:1,fact:"Chipko ('to hug') protesters in Uttarakhand, led by women, prevented commercial felling and inspired environmental movements globally."},
+  {cat:"Indian Environmental Policy",q:"What is India's Jal Jeevan Mission?",opts:["A naval programme","A scheme to provide tap water connections to all rural households by 2024","River cleaning drive","Flood control programme"],ans:1,fact:"Jal Jeevan Mission aims to provide functional household tap connections to all 192 million rural homes in India."},
+  {cat:"Indian Environmental Policy",q:"The Biological Diversity Act of India (2002) implements which international convention?",opts:["CITES","Convention on Biological Diversity (CBD)","Ramsar Convention","Basel Convention"],ans:1,fact:"India's BDA 2002 operationalises the CBD by regulating access to biological resources and ensuring fair benefit sharing."},
+  {cat:"Indian Environmental Policy",q:"Which Indian state became the first to ban plastic bags?",opts:["Maharashtra","Sikkim","Himachal Pradesh","Kerala"],ans:2,fact:"Himachal Pradesh was the first Indian state to ban plastic bags in 2009, years before the national conversation on plastic."},
+  {cat:"Indian Environmental Policy",q:"What does Namami Gange programme focus on?",opts:["Economic development along the Ganga","Rejuvenation, conservation, and management of the Ganga river","Tourism along the Ganga","Irrigation from the Ganga"],ans:1,fact:"Namami Gange is India's flagship programme to reduce pollution, conserve ecology, and rejuvenate the Ganga river."},
+  {cat:"Eco-Concepts & Definitions",q:"What is the 'precautionary principle' in environmental policy?",opts:["Acting only when damage is proven","Taking preventive action when there is reasonable evidence of harm, even without full scientific certainty","A rule about using safety equipment","A type of insurance"],ans:1,fact:"The precautionary principle underpins environmental law worldwide — if in doubt, don't proceed with potentially harmful actions."},
+  {cat:"Eco-Concepts & Definitions",q:"What does 'ecological footprint' measure?",opts:["The size of footprints in soil","The amount of biologically productive land and water needed to support a person or population","Pollution caused by feet","Carbon emissions only"],ans:1,fact:"If everyone lived like an average Indian, we'd need about 0.7 Earths. The global average requires 1.7 Earths."},
+  {cat:"Eco-Concepts & Definitions",q:"'Tragedy of the commons' describes:",opts:["When common land becomes overgrown","The overexploitation of shared resources because individuals act in self-interest at collective expense","A type of pollution","A failure of government policy"],ans:1,fact:"Garrett Hardin's 1968 concept explains overfishing, overgrazing, and other cases where individual rational behaviour destroys shared resources."},
+  {cat:"Eco-Concepts & Definitions",q:"What does 'carbon neutral' mean?",opts:["Producing no carbon at all","Balancing carbon emitted with carbon removed, typically via offsets","Using only solar energy","Having a small carbon footprint"],ans:1,fact:"Carbon neutrality involves measuring emissions and offsetting them through schemes like tree planting or carbon credits."},
+  {cat:"Eco-Concepts & Definitions",q:"The term 'sustainability' was most influentially defined by which report?",opts:["Agenda 21","The Brundtland Report (Our Common Future, 1987)","Rio Declaration","Paris Agreement"],ans:1,fact:"The Brundtland Report defined sustainability as 'meeting the needs of the present without compromising the ability of future generations to meet their own needs'."},
+  {cat:"Eco-Concepts & Definitions",q:"'Planetary boundaries' refers to:",opts:["Borders between countries near forests","Nine Earth-system processes within which humanity can safely operate","Ocean depth limits","Atmosphere height"],ans:1,fact:"Scientists identified 9 planetary boundaries (including climate, biodiversity, and freshwater) — crossing these risks tipping Earth into a less hospitable state."},
+  {cat:"Eco-Concepts & Definitions",q:"What is 'eco-tourism'?",opts:["Cheap travel to national parks","Responsible travel to natural areas that conserves the environment and benefits local people","Adventure tourism","Camping holidays"],ans:1,fact:"Sustainable eco-tourism can fund conservation, support local livelihoods, and build environmental awareness."},
+  {cat:"Eco-Concepts & Definitions",q:"A 'biosphere reserve' is:",opts:["A type of aquarium","An area designated by UNESCO to promote sustainable development compatible with biodiversity conservation","A protected species","A type of national park"],ans:1,fact:"India has 18 UNESCO Biosphere Reserves, including the Nilgiri, Gulf of Mannar, and Great Nicobar Island reserves."},
+  {cat:"Eco-Concepts & Definitions",q:"What is 'Life Cycle Assessment' (LCA)?",opts:["Measuring how long a product lasts","A methodology to evaluate environmental impacts of a product across its entire life — from raw materials to disposal","Assessing wildlife life spans","A financial accounting tool"],ans:1,fact:"LCA helps companies understand the full environmental impact of products, enabling better design and sourcing decisions."},
+  {cat:"Eco-Concepts & Definitions",q:"'Environmental Impact Assessment' (EIA) is required before:",opts:["Cutting household grass","Undertaking major development projects to evaluate potential environmental consequences","Any construction project","Importing goods"],ans:1,fact:"EIA processes identify likely impacts of highways, dams, factories etc., allowing mitigation measures to be built into project plans."}
 ];
+
+function shuffle(array) {
+  for (var i = array.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var temp = array[i]; array[i] = array[j]; array[j] = temp;
+  }
+  return array;
+}
+
+var questions = shuffle(ALL_QUESTIONS.slice()).slice(0, 50);
 
 var user={}, current=0, score=0, answers=[];
 var questionTimer=null, timeLeft=20;
@@ -413,7 +570,10 @@ function startQuiz(){
   }
   err.style.display='none';
   user={name:name,inst:inst,type:type,cls:document.getElementById('f-class').value.trim(),age:document.getElementById('f-age').value,email:document.getElementById('f-email').value.trim()};
+  questions = shuffle(ALL_QUESTIONS.slice()).slice(0, 50);
   current=0; score=0; answers=new Array(questions.length).fill(null);
+  document.getElementById('q-total').textContent=questions.length;
+  document.getElementById('res-total').textContent=questions.length;
   quizStartTime=Date.now(); quizEndTime=null;
   buildDots(); renderQ(); startElapsedTimer();
   showScreen('screen-quiz');
@@ -482,6 +642,7 @@ function renderQ(){
   });
   document.getElementById('btn-prev').disabled=current===0;
   document.getElementById('btn-next').style.display=(answered&&current<questions.length-1)?'block':'none';
+  document.getElementById('btn-skip').style.display=(!answered&&current<questions.length-1)?'inline-block':'none';
   document.getElementById('btn-finish').style.display=(answered&&current===questions.length-1)?'block':'none';
   updateDots();
 }
@@ -516,6 +677,12 @@ function updateTimerUI(){
 
 function prevQ(){if(current>0){current--;renderQ();}}
 function nextQ(){if(current<questions.length-1){current++;renderQ();}}
+function skipQ(){
+  clearInterval(questionTimer);
+  if(answers[current]===null) answers[current]=-1;
+  if(current<questions.length-1){current++;renderQ();}
+  else{finishQuiz();}
+}
 
 function finishQuiz(){
   clearInterval(questionTimer);
@@ -536,11 +703,7 @@ function showResult(){
   document.getElementById('rs-pct').textContent=pct+'%';
   document.getElementById('res-pct').textContent=pct+'% correct';
   document.getElementById('res-time').textContent=formatTime(totalSec);
-  var label,color;
-  if(pct>=90){label='Eco Champion! Trophy';color='#2eb870';}
-  else if(pct>=70){label='Green Thinker Leaf';color='#4caf50';}
-  else if(pct>=50){label='Getting There! Seedling';color='#e8a020';}
-  else{label='Keep Learning! Books';color='#d63c3c';}
+  var label='Well done for participating!', color='#2eb870';
   document.getElementById('res-label').textContent=label;
   document.getElementById('res-arc').style.stroke=color;
   document.getElementById('rs-pct').style.color=color;
@@ -565,11 +728,332 @@ function showResult(){
 }
 
 function retakeQuiz(){
+  questions = shuffle(ALL_QUESTIONS.slice()).slice(0, 50);
   current=0; score=0; answers=new Array(questions.length).fill(null);
+  document.getElementById('q-total').textContent=questions.length;
+  document.getElementById('res-total').textContent=questions.length;
   quizStartTime=Date.now(); quizEndTime=null;
   buildDots(); renderQ(); startElapsedTimer();
   showScreen('screen-quiz');
 }
+
+// ── LEADERBOARD ────────────────────────────────────────────────
+var leaderboard = [];
+
+function showLeaderboard() {
+  // add current user if not already added
+  var exists = leaderboard.some(function(e){ return e.name === user.name && e.inst === user.inst; });
+  if (!exists) {
+    var totalSec = quizEndTime ? Math.floor((quizEndTime - quizStartTime) / 1000) : 0;
+    leaderboard.push({ name: user.name, cls: user.cls, inst: user.inst, score: score, total: questions.length, time: totalSec });
+  }
+  leaderboard.sort(function(a, b) {
+    if (b.score !== a.score) return b.score - a.score;
+    return a.time - b.time;
+  });
+
+  var medals = ['&#127945;','&#129352;','&#129353;'];
+  var html = '';
+  leaderboard.forEach(function(entry, i) {
+    var pct = Math.round(entry.score / entry.total * 100);
+    var barColor = pct >= 80 ? '#2eb870' : pct >= 60 ? '#e8a020' : '#d63c3c';
+    var rank = i < 3 ? medals[i] : '<span style="font-family:Syne,sans-serif;font-weight:700;color:var(--mu);">#' + (i+1) + '</span>';
+    html += '<div style="background:rgba(255,255,255,.04);border:.5px solid rgba(46,184,112,.15);border-radius:14px;padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;">'
+      + '<div style="font-size:22px;width:32px;text-align:center;flex-shrink:0;">' + rank + '</div>'
+      + '<div style="flex:1;min-width:0;">'
+      + '<div style="font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + entry.name + (entry.cls ? ' <span style=\'font-size:12px;color:var(--mu);\'>(' + entry.cls + ')</span>' : '') + '</div>'
+      + '<div style="font-size:12px;color:var(--mu);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + entry.inst + '</div>'
+      + '<div style="margin-top:8px;height:4px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;">'
+      + '<div style="height:100%;width:' + pct + '%;background:' + barColor + ';border-radius:4px;transition:width .6s ease;"></div></div>'
+      + '</div>'
+      + '<div style="text-align:right;flex-shrink:0;">'
+      + '<div style="font-family:Syne,sans-serif;font-size:1.1rem;font-weight:700;color:#2eb870;">' + entry.score + '/' + entry.total + '</div>'
+      + '<div style="font-size:11px;color:var(--mu);margin-top:2px;">&#9203; ' + formatTime(entry.time) + '</div>'
+      + '</div>'
+      + '</div>';
+  });
+
+  if (leaderboard.length === 0) html = '<p style="color:var(--mu);font-size:14px;">No scores yet. Complete the quiz to appear here.</p>';
+  document.getElementById('lb-list').innerHTML = html;
+  showScreen('screen-lb');
+}
+
+// ── CERTIFICATE ─────────────────────────────────────────────────
+function openCertificate() {
+  showScreen('screen-cert');
+  setTimeout(drawCertificate, 100);
+}
+
+function drawCertificate() {
+  var canvas = document.getElementById('cert-canvas');
+  var W = 900, H = 636;
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext('2d');
+
+  // ── Background — deep parchment-green gradient ──
+  var bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#0a2918');
+  bg.addColorStop(0.5, '#0d3320');
+  bg.addColorStop(1, '#072012');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle watermark pattern
+  ctx.save();
+  ctx.globalAlpha = 0.035;
+  ctx.fillStyle = '#2eb870';
+  for (var row = 0; row < 12; row++) {
+    for (var col = 0; col < 16; col++) {
+      ctx.beginPath();
+      ctx.arc(col * 60 + 30, row * 56 + 28, 16, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // ── Outer border — gold double-line ──
+  ctx.strokeStyle = '#c9a84c';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(24, 24, W - 48, H - 48);
+  ctx.strokeStyle = 'rgba(201,168,76,0.45)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(34, 34, W - 68, H - 68);
+
+  // Corner ornaments
+  drawCorner(ctx, 24, 24, 1, 1);
+  drawCorner(ctx, W - 24, 24, -1, 1);
+  drawCorner(ctx, 24, H - 24, 1, -1);
+  drawCorner(ctx, W - 24, H - 24, -1, -1);
+
+  // ── Top accent bar ──
+  var accent = ctx.createLinearGradient(0, 0, W, 0);
+  accent.addColorStop(0, 'transparent');
+  accent.addColorStop(0.25, '#2eb870');
+  accent.addColorStop(0.75, '#2eb870');
+  accent.addColorStop(1, 'transparent');
+  ctx.fillStyle = accent;
+  ctx.fillRect(0, 44, W, 4);
+
+  // ── Institution seal / logo area ──
+  // Outer circle
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(W/2, 96, 36, 0, Math.PI * 2);
+  ctx.strokeStyle = '#c9a84c';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(W/2, 96, 30, 0, Math.PI * 2);
+  ctx.fillStyle = '#2eb870';
+  ctx.fill();
+  ctx.restore();
+  ctx.font = 'bold 26px serif';
+  ctx.fillStyle = '#0d3320';
+  ctx.textAlign = 'center';
+  ctx.fillText('🌿', W/2, 104);
+
+  // ── University name ──
+  ctx.fillStyle = '#c9a84c';
+  ctx.font = 'bold 11px "Arial", sans-serif';
+  ctx.letterSpacing = '2.5px';
+  ctx.fillText('GRAPHIC ERA HILL UNIVERSITY', W/2, 148);
+  ctx.fillStyle = 'rgba(168,230,193,0.75)';
+  ctx.font = '10px "Arial", sans-serif';
+  ctx.letterSpacing = '1.5px';
+  ctx.fillText('ECO CLUB  ·  DEPARTMENT OF SUSTAINABILITY INITIATIVES', W/2, 163);
+
+  // ── Divider ──
+  drawDivider(ctx, W/2, 178, 300);
+
+  // ── "Certificate of" ──
+  ctx.fillStyle = 'rgba(168,230,193,0.65)';
+  ctx.font = 'italic 17px Georgia, serif';
+  ctx.letterSpacing = '0px';
+  ctx.fillText('This is to certify that', W/2, 208);
+
+  // ── PARTICIPATION title ──
+  var titleGrad = ctx.createLinearGradient(W/2 - 220, 0, W/2 + 220, 0);
+  titleGrad.addColorStop(0, '#c9a84c');
+  titleGrad.addColorStop(0.5, '#f0d080');
+  titleGrad.addColorStop(1, '#c9a84c');
+  // (placed above participant name as a formal heading)
+  ctx.save();
+  ctx.font = 'bold 36px Georgia, serif';
+  ctx.fillStyle = titleGrad;
+  ctx.fillText('CERTIFICATE OF PARTICIPATION', W/2, 236);
+  ctx.restore();
+
+  // ── Participant name ──
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 36px Georgia, serif';
+  ctx.fillText(user.name || 'Participant', W/2, 290);
+
+  // Name underline
+  var nameW = ctx.measureText(user.name || 'Participant').width;
+  var nGrad = ctx.createLinearGradient(W/2 - nameW/2, 0, W/2 + nameW/2, 0);
+  nGrad.addColorStop(0, 'transparent');
+  nGrad.addColorStop(0.5, '#c9a84c');
+  nGrad.addColorStop(1, 'transparent');
+  ctx.strokeStyle = nGrad;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(W/2 - nameW/2 - 24, 298);
+  ctx.lineTo(W/2 + nameW/2 + 24, 298);
+  ctx.stroke();
+
+  // ── Class and institution ──
+  var instLine = (user.cls ? user.cls + '  ·  ' : '') + (user.inst || '');
+  ctx.fillStyle = '#a8e6c1';
+  ctx.font = '14px "Arial", sans-serif';
+  ctx.fillText(instLine, W/2, 320);
+
+  // ── Body paragraph ──
+  ctx.fillStyle = 'rgba(249,250,245,0.68)';
+  ctx.font = '14.5px "Arial", sans-serif';
+  ctx.fillText('has successfully participated in the', W/2, 350);
+
+  ctx.fillStyle = '#f0d080';
+  ctx.font = 'bold 17px Georgia, serif';
+  ctx.fillText('Virtual Sustainability Quiz — ECO Club 2025', W/2, 374);
+
+  ctx.fillStyle = 'rgba(249,250,245,0.55)';
+  ctx.font = '13px "Arial", sans-serif';
+  ctx.fillText('Sustainability & Art from Waste Workshop  ·  Graphic Era Hill University, Haldwani', W/2, 396);
+
+  // ── Event details box ──
+  ctx.save();
+  ctx.fillStyle = 'rgba(46,184,112,0.08)';
+  roundRect(ctx, W/2 - 260, 410, 520, 44, 10);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(201,168,76,0.3)';
+  ctx.lineWidth = 0.8;
+  roundRectStroke(ctx, W/2 - 260, 410, 520, 44, 10);
+  ctx.restore();
+
+  ctx.fillStyle = 'rgba(249,250,245,0.75)';
+  ctx.font = '13px "Arial", sans-serif';
+  ctx.fillText('50 Questions (from a pool of 150)  ·  Topics: Climate Science, Circular Economy, Biodiversity & more', W/2, 429);
+  ctx.fillStyle = '#a8e6c1';
+  ctx.font = '12px "Arial", sans-serif';
+  ctx.fillText('Demonstrating commitment to environmental awareness and sustainability education', W/2, 445);
+
+  // ── Bottom divider ──
+  drawDivider(ctx, W/2, 468, 260);
+
+  // ── Signature section ──
+  var date = new Date().toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' });
+
+  // Left signature — Coordinator
+  ctx.textAlign = 'left';
+  ctx.strokeStyle = 'rgba(201,168,76,0.5)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(68, 490); ctx.lineTo(280, 490); ctx.stroke();
+  ctx.fillStyle = '#c9a84c';
+  ctx.font = 'bold 12px "Arial", sans-serif';
+  ctx.fillText('DR. / PROF. (Coordinator)', 68, 507);
+  ctx.fillStyle = 'rgba(249,250,245,0.5)';
+  ctx.font = '11px "Arial", sans-serif';
+  ctx.fillText('ECO Club Coordinator', 68, 521);
+  ctx.fillText('Graphic Era Hill University', 68, 535);
+
+  // Centre — date
+  ctx.textAlign = 'center';
+  ctx.strokeStyle = 'rgba(201,168,76,0.5)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(W/2 - 80, 490); ctx.lineTo(W/2 + 80, 490); ctx.stroke();
+  ctx.fillStyle = '#c9a84c';
+  ctx.font = 'bold 13px "Arial", sans-serif';
+  ctx.fillText(date, W/2, 507);
+  ctx.fillStyle = 'rgba(249,250,245,0.45)';
+  ctx.font = '11px "Arial", sans-serif';
+  ctx.fillText('Date of Issue', W/2, 521);
+
+  // Right signature — Event Organiser
+  ctx.textAlign = 'right';
+  ctx.strokeStyle = 'rgba(201,168,76,0.5)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(W - 68, 490); ctx.lineTo(W - 280, 490); ctx.stroke();
+  ctx.fillStyle = '#c9a84c';
+  ctx.font = 'bold 12px "Arial", sans-serif';
+  ctx.fillText('Event Organiser', W - 68, 507);
+  ctx.fillStyle = 'rgba(249,250,245,0.5)';
+  ctx.font = '11px "Arial", sans-serif';
+  ctx.fillText('Sustainability & Art from Waste Workshop', W - 68, 521);
+  ctx.fillText('Graphic Era Hill University', W - 68, 535);
+
+  // ── Certificate number (formal touch) ──
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(201,168,76,0.45)';
+  ctx.font = '10px "Arial", sans-serif';
+  var certNum = 'Cert. No: ECO-2025-' + String(Math.floor(10000 + Math.random()*89999));
+  ctx.fillText(certNum, W/2, 570);
+  ctx.fillText('This certificate is issued in recognition of active participation in environmental awareness activities.', W/2, 585);
+
+  // ── Bottom accent bar ──
+  var botAccent = ctx.createLinearGradient(0, 0, W, 0);
+  botAccent.addColorStop(0, 'transparent');
+  botAccent.addColorStop(0.25, '#2eb870');
+  botAccent.addColorStop(0.75, '#2eb870');
+  botAccent.addColorStop(1, 'transparent');
+  ctx.fillStyle = botAccent;
+  ctx.fillRect(0, H - 46, W, 4);
+}
+
+function drawCorner(ctx, x, y, sx, sy) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = '#c9a84c';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(sx * 20, 0); ctx.lineTo(0, 0); ctx.lineTo(0, sy * 20);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, 6, 0, Math.PI * 2);
+  ctx.fillStyle = '#c9a84c';
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawDivider(ctx, cx, y, halfW) {
+  var g = ctx.createLinearGradient(cx - halfW, 0, cx + halfW, 0);
+  g.addColorStop(0, 'transparent');
+  g.addColorStop(0.5, 'rgba(201,168,76,0.6)');
+  g.addColorStop(1, 'transparent');
+  ctx.strokeStyle = g;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(cx - halfW, y);
+  ctx.lineTo(cx + halfW, y);
+  ctx.stroke();
+  ctx.fillStyle = '#c9a84c';
+  ctx.beginPath(); ctx.arc(cx, y, 3, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx - halfW + 8, y, 2, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(cx + halfW - 8, y, 2, 0, Math.PI * 2); ctx.fill();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r); ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+function roundRectStroke(ctx, x, y, w, h, r) {
+  roundRect(ctx, x, y, w, h, r);
+  ctx.stroke();
+}
+
+function downloadCert() {
+  var canvas = document.getElementById('cert-canvas');
+  var link = document.createElement('a');
+  link.download = 'ECO-Quiz-Certificate-' + (user.name || 'participant').replace(/\s+/g, '-') + '.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
 </script>
 </body>
 </html>
